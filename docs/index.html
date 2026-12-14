@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doktrinoloji</title>
+<meta name="claude:search" content="Doktrinoloji, genç yazarların doktrinlerini ve makalelerini yayımladığı kurumsal görünümlü bir yayın platformu tasarımı. Okur ortada logolu sade bir üst bant, sağdan açılan yan menü ve öne çıkan yazıların aktığı tam ekran bir slayt gösterisiyle karşılaşır; ardından kategorilere göre süzülen makale kartlarını, yazarları ve içine etkileşimli motorlar gömülmüş makaleleri (gıda güvenliği simülatörü, denklem çözücü) gezer. Keskin köşeli, beyaz zeminli, koyu kobalt vurgulu ve çizimli kapaklı bir görünüm; Medium veya Substack benzeri bir blog ve dergi sitesi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1014);--ink:light-dark(#101114,#ecebe7);--mute:light-dark(#5f6068,#9fa0a8);
+--line:light-dark(#e6e6ea,#262830);--field:light-dark(#eef0ff,#161a30);--soft:light-dark(#f6f6f8,#17181d);
+--acc:light-dark(#2a3bff,#8590ff);--accink:light-dark(#ffffff,#0f1014);--card:light-dark(#ffffff,#15161b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,svg{max-width:100%;display:block}
+.serif{font-family:"Newsreader",Georgia,serif}
+h1,h2,h3{font-family:"Newsreader",Georgia,serif;font-weight:500;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.6vw,44px)}
+p{margin:0 0 14px}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Newsreader",serif;font-size:24px;font-weight:600;letter-spacing:-.02em;margin-right:auto}
+.logo svg{width:30px;height:30px}
+.navl{display:flex;gap:4px}
+.navl a{padding:10px 12px;border-radius:999px;font-weight:500;font-size:15px;color:var(--mute)}
+.navl a:hover{color:var(--ink);background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
+.btn.acc{background:var(--acc);color:var(--accink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.12)}
+@media(max-width:760px){.navl{display:none}}
+#prog{position:fixed;top:0;left:0;height:3px;background:var(--acc);width:0;z-index:30}
+
+/* hero */
+.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.intro p{max-width:56ch;color:var(--mute);font-size:17px;margin:0}
+.intro b{color:var(--ink);font-weight:600}
+.feat{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:center}
+@media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr)}}
+.cov{border-radius:18px;overflow:hidden;aspect-ratio:16/10;position:relative;background:var(--field)}
+.cov svg{width:100%;height:100%}
+.feat .cov{aspect-ratio:16/11}
+.feat h1{font-size:clamp(34px,4.4vw,56px);margin:14px 0 16px}
+.feat .dek{font-size:19px;color:var(--mute);font-family:"Newsreader",serif;line-height:1.45}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc)}
+.eng{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);padding:4px 10px;border-radius:999px}
+.eng svg{width:13px;height:13px}
+.cov .eng{position:absolute;left:14px;top:14px}
+.by{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:15px}
+.by small{display:block;color:var(--mute);font-size:13px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#fff;flex:none}
+
+/* filters + grid */
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:28px 0 24px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:44px;background:var(--card);width:min(320px,100%)}
+.search input{border:0;background:transparent;font-size:16px;outline:0;width:100%;min-height:42px}
+.search svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,36px) clamp(16px,2.4vw,28px)}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{display:flex;flex-direction:column;gap:12px}
+.card .cov{transition:transform .35s ease}
+.card:hover .cov{transform:translateY(-4px)}
+.card h3{font-size:24px;line-height:1.15}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.card p{color:var(--mute);font-size:15px;margin:0}
+.meta{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.meta .av{width:28px;height:28px;font-size:12px}
+.meta b{color:var(--ink);font-weight:500}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px;grid-column:1/-1}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+
+/* engines band */
+.dark{background:#101114;color:#ecebe7}
+:root[data-theme=dark] .dark,.dark{--mute:#a3a4ac;--line:#2a2c35}
+.engs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px);align-items:center}
+@media(max-width:860px){.engs{grid-template-columns:minmax(0,1fr)}}
+.engs h2{color:#fff}
+.engs p{color:#b9bac2;font-size:17px;max-width:52ch}
+.steps{display:grid;gap:12px;margin-top:22px}
+.steps div{display:flex;gap:14px;align-items:flex-start}
+.steps i{flex:none;width:32px;height:32px;border-radius:50%;background:#2a3bff;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px}
+.steps b{display:block;color:#fff}
+.steps span{color:#b9bac2;font-size:15px}
+.etiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:520px){.etiles{grid-template-columns:minmax(0,1fr)}}
+.etile{background:#1a1b22;border:1px solid #2a2c35;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.etile .cov{border-radius:0;aspect-ratio:16/9}
+.etile div.t{padding:16px 18px 18px}
+.etile b{display:block;font-family:"Newsreader",serif;font-size:21px;font-weight:500;color:#fff;line-height:1.2;margin-bottom:6px}
+.etile span{font-size:14px;color:#a3a4ac}
+.etile:hover{border-color:#8590ff}
+
+/* authors */
+.auths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:980px){.auths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.auths{grid-template-columns:minmax(0,1fr)}}
+.auth{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:10px}
+.auth:hover{border-color:var(--acc)}
+.auth .av{width:56px;height:56px;font-size:20px;color:#fff}
+.auth b{font-family:"Newsreader",serif;font-size:22px;font-weight:500}
+.auth span{color:var(--mute);font-size:14px}
+.auth em{font-style:normal;font-size:13px;font-weight:600;color:var(--acc)}
+
+/* write */
+.write{background:var(--field)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+@media(max-width:860px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.wgrid ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.wgrid li{display:flex;gap:12px;font-size:16px}
+.wgrid li svg{flex:none;width:22px;height:22px;color:var(--acc);margin-top:2px}
+form{background:var(--card);border-radius:20px;padding:clamp(18px,3vw,32px);display:grid;gap:14px;box-shadow:0 20px 60px -30px rgba(20,30,120,.35)}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,textarea,select{font-size:16px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--bg);min-height:46px}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.ok{background:var(--field);border-radius:12px;padding:12px 14px;font-size:15px}
+
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+footer h4{margin:0 0 10px;font-size:14px;font-weight:600}
+footer a{display:block;color:var(--mute);font-size:15px;padding:3px 0}
+footer a:hover{color:var(--ink)}
+footer p{color:var(--mute);font-size:15px;max-width:36ch}
+.copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* article */
+.art{max-width:1240px;margin-inline:auto}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:15px;min-height:44px}
+.back:hover{color:var(--ink)}
+.ahead{max-width:820px;margin:8px auto 0;text-align:center}
+.ahead h1{font-size:clamp(36px,5.4vw,64px);margin:16px 0}
+.ahead .dek{font-family:"Newsreader",serif;font-size:clamp(19px,2vw,23px);color:var(--mute);line-height:1.45;max-width:40em;margin-inline:auto}
+.ahead .by{justify-content:center;text-align:left}
+.acov{margin:clamp(24px,4vw,48px) auto;max-width:1100px}
+.acov .cov{aspect-ratio:21/9;border-radius:22px}
+@media(max-width:600px){.acov .cov{aspect-ratio:4/3}}
+.body{max-width:680px;margin-inline:auto;font-family:"Newsreader",serif;font-size:20px;line-height:1.7}
+.body p{margin-bottom:22px}
+.body h2{font-size:30px;margin:42px 0 14px}
+.body blockquote{margin:34px 0;padding:0 0 0 22px;border-left:3px solid var(--acc);font-size:26px;line-height:1.35;font-style:italic}
+.body .lead::first-letter{font-size:3.4em;float:left;line-height:.9;margin:6px 10px 0 0;font-weight:600}
+.engine{font-family:"Inter Tight",system-ui,sans-serif;font-size:16px;line-height:1.5;margin:40px -8vw;max-width:none;background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+@media(max-width:900px){.engine{margin-inline:0}}
+.ehead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.ehead b{font-family:"Newsreader",serif;font-size:24px;font-weight:500}
+.ehead small{color:var(--mute);font-size:13px}
+.abox{max-width:680px;margin:48px auto 0;border-top:1px solid var(--line);padding-top:28px;display:flex;gap:18px;align-items:flex-start}
+.abox .av{width:64px;height:64px;font-size:22px}
+.abox b{font-family:"Newsreader",serif;font-size:22px;font-weight:500;display:block}
+.abox p{color:var(--mute);font-size:15px;margin:4px 0 0}
+.share{max-width:680px;margin:26px auto 0;display:flex;gap:10px;flex-wrap:wrap}
+
+/* food engine */
+.fe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+@media(max-width:700px){.fe{grid-template-columns:minmax(0,1fr)}}
+.rng{display:grid;gap:6px;margin-bottom:16px}
+.rng div{display:flex;justify-content:space-between;font-size:15px}
+.rng output{font-weight:700;font-size:18px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px;padding:0;border:0;background:transparent}
+.verdict{border-radius:14px;padding:14px 16px;font-size:15px;font-weight:500}
+.v0{background:#dff5e6;color:#0d4a24}.v1{background:#fff1cc;color:#5a4100}.v2{background:#ffe0da;color:#7a1606}
+.big{font-family:"Newsreader",serif;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:500}
+.thermo{display:flex;gap:6px;align-items:end;height:150px;margin:14px 0 8px}
+.thermo i{flex:1;border-radius:4px 4px 0 0;background:var(--acc);opacity:.85;transition:height .3s}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.zl{position:relative;height:20px;font-size:13px;color:var(--mute)}.zl span{position:absolute;top:0}.zl span:nth-child(2),.zl span:nth-child(3){transform:translateX(-50%)}
+.zone{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#6db3ff 0 7.14%,#ffb347 7.14% 85.7%,#ff6b4a 85.7%);margin:8px 0 4px}
+.zone b{position:absolute;top:-5px;width:4px;height:24px;background:var(--ink);border-radius:2px;transition:left .2s}
+
+/* matrix engine */
+.mat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 4px minmax(0,1fr);gap:6px;font-variant-numeric:tabular-nums}
+.cell{padding:12px 8px;text-align:right;background:var(--card);border-radius:10px;border:1px solid var(--line);transition:background .25s}
+.cell.z{color:var(--mute)}.cell.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}.cell.h{border-color:var(--ink)}
+.sep{background:var(--ink);border-radius:2px}
+.eqs{display:grid;gap:8px;margin-bottom:14px}
+.eq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eq{gap:4px}.eq input{width:clamp(3.2em,13vw,4.4em);text-align:right;padding:8px 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.dots{display:flex;gap:4px;margin-top:12px}.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--acc)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.res div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.res small{display:block;color:var(--mute);font-size:13px}.res strong{font-size:22px;font-weight:600}
+.warn{background:#ffe0da;color:#7a1606;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.related{margin-top:clamp(40px,6vw,80px)}
+/* v3: corporate */
+:root{--acc:light-dark(#1a2ad1,#7f8bff);--ink:light-dark(#0b0d12,#eceae6);--field:light-dark(#eef0f6,#151821)}
+*,*::before,*::after{border-radius:0!important}
+h1,h2,h3,.etile b,.auth b,.abox b,.ehead b,.big{font-family:"Inter Tight",system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.025em}
+h2{font-size:clamp(30px,3.4vw,42px)}
+.card h3{font-size:22px;line-height:1.2}
+.ahead .dek,.feat .dek{font-family:"Inter Tight",sans-serif}
+.btn{font-weight:600;letter-spacing:.01em}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tag{text-transform:none;letter-spacing:0}
+.card .cov,.card:hover .cov{transform:none}
+.card{border-top:3px solid var(--ink);padding-top:14px}
+.card:hover{border-color:var(--acc)}
+.cov{aspect-ratio:16/10}
+nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--ink)}
+.nb{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:64px;padding-inline:max(2.5vw,12px)}
+.nb .logo{justify-self:center;margin:0;font-family:"Inter Tight",sans-serif;font-weight:800;font-size:clamp(17px,2vw,21px);letter-spacing:.14em}
+.nb .logo svg{width:28px;height:28px}
+.mb{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);padding:0}
+.mb svg{width:26px;height:26px}
+.mb:hover{background:var(--soft)}
+.scrim{position:fixed;inset:0;background:rgba(5,7,12,.55);z-index:40}
+.side{position:fixed;top:0;right:0;bottom:0;width:min(380px,88vw);background:#0b0d12;color:#eceae6;z-index:50;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;padding:0 28px 28px;overflow-y:auto;visibility:hidden}
+.side.open{transform:none;visibility:visible}
+.side .mb{color:#eceae6}.side .mb:hover{background:#1b1e27}
+.shead{display:flex;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid #2a2d38;margin-bottom:16px;font-size:13px;color:#9a9ca6}
+.side>a{font-size:26px;font-weight:700;letter-spacing:-.02em;padding:12px 0;border-bottom:1px solid #1f222c}
+.side>a:hover{color:#7f8bff}
+.sfoot{margin-top:auto;padding-top:28px}
+.sfoot b{display:block;font-size:13px;color:#9a9ca6;font-weight:500;margin-bottom:10px}
+.sfoot div{display:flex;flex-wrap:wrap;gap:8px}
+.sc2{border:1px solid #2f3340;background:transparent;color:#eceae6;min-height:40px;padding:6px 14px;font-size:15px}
+.sc2:hover{border-color:#7f8bff}
+/* hero slider */
+.hero{position:relative;height:calc(100svh - 64px);min-height:520px;overflow:hidden;background:#0b0d12;color:#fff}
+.sl{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;display:block}
+.sl.on{opacity:1;z-index:1}
+.bgc{position:absolute;inset:0}
+.bgc svg{width:100%;height:100%}
+.sl.on .bgc{animation:kb 7.5s linear both}
+@keyframes kb{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.12) translateX(-2%)}}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,16,.88) 0,rgba(8,10,16,.62) 42%,rgba(8,10,16,.08) 75%),linear-gradient(0deg,rgba(8,10,16,.7),transparent 40%)}
+.sc{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:clamp(90px,14vh,150px);max-width:760px}
+.sc .kick{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;margin-bottom:18px}
+:root[data-theme=dark] .sc .kick{background:#1a2ad1}
+.sc h1{font-family:"Inter Tight",sans-serif!important;font-size:clamp(36px,5.6vw,72px);line-height:1.02;color:#fff;margin:0 0 18px}
+.sc p{font-size:clamp(17px,1.6vw,20px);color:#d6d8e0;max-width:46ch;margin:0 0 20px}
+.sby{display:block;font-size:14px;color:#aeb1bc;margin-bottom:22px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;background:#fff;color:#0b0d12;font-weight:700}
+.sl:hover .cta{background:#7f8bff;color:#fff}
+.sc>*{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.sl.on .sc>*{opacity:1;transform:none}
+.sl.on .sc>*:nth-child(2){transition-delay:.12s}.sl.on .sc>*:nth-child(3){transition-delay:.22s}.sl.on .sc>*:nth-child(4),.sl.on .sc>*:nth-child(5){transition-delay:.32s}
+.hctl{position:absolute;z-index:3;left:max(5vw,16px);right:max(5vw,16px);bottom:clamp(28px,5vh,48px);display:flex;gap:16px;align-items:center}
+.hbars{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hb{height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center}
+.hb i{display:block;height:3px;width:100%;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
+.hb i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.hb.done i::after{transform:scaleX(1)}
+.hb.on i::after{animation:fill 6.5s linear forwards}
+.paused .hb.on i::after{animation-play-state:paused}.paused .sl.on .bgc{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.hp{width:44px;height:44px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:13px;flex:none}
+.hp:hover{background:rgba(255,255,255,.12)}
+footer .logo{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:17px;letter-spacing:.14em;text-transform:uppercase}form{box-shadow:none;border:1px solid var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:16px}
+.sh p{color:var(--mute);margin:0}
+@media(max-width:600px){.shade{background:linear-gradient(0deg,rgba(8,10,16,.92) 0,rgba(8,10,16,.7) 55%,rgba(8,10,16,.2))}.sc{bottom:100px}}
+@media(prefers-reduced-motion:reduce){.sl.on .bgc{animation:none}.sc>*{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<nav><div class="nb">
+  <span></span>
+  <a class="logo" href="#kesfet" aria-label="Doktrinoloji ana sayfa">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--acc)"/><path d="M9 8h6.5a8 8 0 0 1 0 16H9z" fill="none" stroke="#fff" stroke-width="3"/><rect x="13" y="13.5" width="5" height="5" fill="#fff"/></svg>
+    DOKTRİNOLOJİ
+  </a>
+  <button class="mb" id="mb" aria-label="Menüyü aç" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M9 18h12" stroke="currentColor" stroke-width="2"/></svg></button>
+</div></nav>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="side" id="side" aria-label="Menü" aria-hidden="true">
+  <div class="shead"><span>Menü</span><button class="mb" id="mc2" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <a href="#kesfet">Keşfet</a><a href="#son">Son yazılar</a><a href="#motorlar">Etkileşimli yazılar</a><a href="#yazarlar">Yazarlar</a><a href="#yazar-ol">Yazar ol</a>
+  <div class="sfoot"><b>Kategoriler</b><div>${''}</div></div>
+</aside>
+<main id="app"></main>
+<footer class="band"><div class="wrap">
+  <div><a class="logo" href="#kesfet" style="padding:0;color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--acc)"/><path d="M9 8h6.5a8 8 0 0 1 0 16H9z" fill="none" stroke="var(--accink)" stroke-width="3"/><circle cx="15.5" cy="16" r="2.6" fill="var(--accink)"/></svg>Doktrinoloji</a><p style="margin-top:12px">Genç düşünürlerin doktrinlerini yazı, görsel ve etkileşimli motorlarla yayımladığı açık platform.</p></div>
+  <div><h4>Keşfet</h4><a href="#kesfet">Son yazılar</a><a href="#motorlar">Etkileşimli yazılar</a><a href="#yazarlar">Yazarlar</a></div>
+  <div><h4>Yazarlar için</h4><a href="#yazar-ol">Yazar ol</a><a href="#yazar-ol">Yayın ilkeleri</a><a href="#yazar-ol">Motor ekleme</a></div>
+  <div><h4>Platform</h4><a href="#kesfet">Hakkımızda</a><a href="https://github.com/enesoguzz/Project-3">GitHub</a></div>
+  <div class="copy"><span>© 2026 Doktrinoloji</span><span>Yazılar ve yazarlar tasarımı göstermek için hazırlanmış örneklerdir.</span></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AU={
+  ela:{n:'Ela Karaman',r:'Gıda mühendisliği öğrencisi',c:'#e8553a',b:'Mutfaktan laboratuvara uzanan sorular soruyor. Gıda güvenliğini herkesin anlayabileceği bir dille anlatmayı amaçlıyor.'},
+  can:{n:'Can Aydın',r:'Matematik ve yazılım',c:'#2a3bff',b:'Algoritmaların arkasındaki sezgiyi görselleştirmeyi seviyor. Sayısal yöntemler üzerine yazıyor.'},
+  defne:{n:'Defne Yurt',r:'Şehir plancısı adayı',c:'#d99a17',b:'Şehirleri yürüyerek okuyor. Yaya ölçeğinde planlama ve kamusal alan üzerine çalışıyor.'},
+  arda:{n:'Arda Çelik',r:'Hukuk ve teknoloji',c:'#0f8f8a',b:'Algoritmik kararların hukuktaki yerini sorguluyor. Dijital haklar üzerine yazıyor.'}
+};
+const CATS=['Tümü','Bilim','Teknoloji','Şehir','Toplum','Çevre'];
+
+const C={
+food:`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#ffd8c7"/><circle cx="640" cy="80" r="190" fill="#ffc6ae"/><ellipse cx="350" cy="390" rx="230" ry="38" fill="#e9a990"/><circle cx="350" cy="260" r="190" fill="#fff8f4"/><circle cx="350" cy="260" r="150" fill="#ffffff" stroke="#f4dcd2" stroke-width="6"/><circle cx="300" cy="250" r="62" fill="#e8442b"/><path d="M300 188a62 62 0 0 1 0 124a62 62 0 0 0 0-124" fill="#c3301b"/><circle cx="278" cy="226" r="14" fill="#ff8a73"/><path d="M290 190q10-22 24-12q-8 4-12 14z" fill="#3f8a3a"/><circle cx="410" cy="300" r="42" fill="#ffb020"/><path d="M410 258a42 42 0 0 1 0 84a42 42 0 0 0 0-84" fill="#e0920c"/><circle cx="396" cy="285" r="9" fill="#ffd27a"/><rect x="600" y="140" width="40" height="230" rx="20" fill="#ffffff" stroke="#2b1b16" stroke-width="6"/><rect x="613" y="220" width="14" height="150" rx="7" fill="#e8442b"/><circle cx="620" cy="380" r="36" fill="#e8442b" stroke="#2b1b16" stroke-width="6"/><circle cx="610" cy="370" r="8" fill="#ff8a73"/><g stroke="#2b1b16" stroke-width="5" stroke-linecap="round"><path d="M650 180h18M650 220h12M650 260h18M650 300h12"/></g></svg>`,
+matrix:`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#dfe3ff"/><circle cx="120" cy="430" r="200" fill="#cdd3ff"/><g transform="translate(170 80)">${[0,1,2].map(i=>[0,1,2,3].map(j=>{const x=j*120+(j===3?28:0),y=i*112;const piv=i===j;const zero=j<i;return `<rect x="${x+6}" y="${y+8}" width="100" height="96" rx="18" fill="#9aa4ff"/><rect x="${x}" y="${y}" width="100" height="96" rx="18" fill="${piv?'#2a3bff':zero?'#eef0ff':'#ffffff'}"/>${piv?`<rect x="${x}" y="${y}" width="100" height="22" rx="11" fill="#5865ff"/>`:''}`}).join('')).join('')}<rect x="463" y="-10" width="8" height="350" rx="4" fill="#101114"/><path d="M-30 -30L380 330" stroke="#101114" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/></g></svg>`,
+city:`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#fff0d2"/><circle cx="400" cy="300" r="230" fill="#ffe3a6"/><circle cx="400" cy="300" r="230" fill="none" stroke="#b37a00" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/><rect y="400" width="800" height="100" fill="#f2c35c"/>${[[90,230,80,'#d99a17'],[180,170,70,'#f2b33d'],[260,260,90,'#c98400'],[360,140,80,'#e8a92a'],[450,210,70,'#d99a17'],[530,290,100,'#b37a00'],[640,190,80,'#f2b33d']].map(([x,h,w,c])=>`<rect x="${x}" y="${400-h}" width="${w}" height="${h}" fill="${c}"/><rect x="${x+w-18}" y="${400-h}" width="18" height="${h}" fill="#000" opacity=".12"/>${Array.from({length:Math.floor(h/46)},(_,k)=>`<rect x="${x+14}" y="${400-h+20+k*46}" width="${w-46}" height="16" rx="3" fill="#fff6e0"/>`).join('')}`).join('')}<circle cx="400" cy="400" r="16" fill="#101114"/><rect x="394" y="400" width="12" height="40" rx="6" fill="#101114"/></svg>`,
+law:`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#d5f1ee"/><circle cx="660" cy="120" r="160" fill="#bfe8e3"/><ellipse cx="400" cy="440" rx="180" ry="22" fill="#9bd4cd"/><rect x="388" y="110" width="24" height="320" rx="12" fill="#0b5f5b"/><rect x="320" y="420" width="160" height="22" rx="11" fill="#0b5f5b"/><path d="M200 150L600 130" stroke="#0b5f5b" stroke-width="14" stroke-linecap="round"/><circle cx="400" cy="140" r="22" fill="#0f8f8a"/><path d="M200 150l-60 140M200 150l60 140M600 130l-60 120M600 130l60 120" stroke="#0b5f5b" stroke-width="4"/><path d="M130 290a70 34 0 0 0 140 0z" fill="#0f8f8a"/><path d="M530 250a70 34 0 0 0 140 0z" fill="#0f8f8a"/><g fill="#ffffff"><rect x="560" y="200" width="22" height="22" rx="4"/><rect x="590" y="200" width="22" height="22" rx="4" opacity=".6"/><rect x="620" y="200" width="22" height="22" rx="4"/><rect x="575" y="172" width="22" height="22" rx="4" opacity=".6"/><rect x="605" y="172" width="22" height="22" rx="4"/></g><circle cx="200" cy="262" r="24" fill="#ffffff"/><circle cx="192" cy="255" r="6" fill="#bfe8e3"/></svg>`,
+alone:`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8590ff" stop-opacity=".75"/><stop offset="1" stop-color="#8590ff" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="#14162a"/><circle cx="420" cy="230" r="240" fill="url(#gl)"/><rect y="390" width="800" height="110" fill="#0d0e1c"/><rect x="360" y="130" width="130" height="230" rx="22" fill="#232650" stroke="#c9ceff" stroke-width="5"/><rect x="374" y="150" width="102" height="180" rx="10" fill="#c9ceff"/><rect x="388" y="170" width="74" height="10" rx="5" fill="#2a3bff"/><rect x="388" y="192" width="50" height="10" rx="5" fill="#8590ff"/><rect x="388" y="214" width="64" height="10" rx="5" fill="#8590ff"/><circle cx="250" cy="250" r="36" fill="#2a2e5e"/><path d="M190 390q0-100 60-100t60 100z" fill="#2a2e5e"/><path d="M286 330l70-40" stroke="#2a2e5e" stroke-width="22" stroke-linecap="round"/>${[[90,80],[160,40],[620,70],[700,150],[560,30],[80,190]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#c9ceff"/>`).join('')}</svg>`,
+water:`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#1667c4"/></linearGradient></defs><rect width="800" height="500" fill="#dcefff"/><path d="M400 70C470 170 520 230 520 300a120 120 0 0 1-240 0c0-70 50-130 120-230z" fill="url(#wa)"/><path d="M350 260c-14 20-20 40-16 64" stroke="#bfe0ff" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M0 400q100-40 200 0t200 0t200 0t200 0V500H0z" fill="#7cc0ff"/><path d="M0 440q100-40 200 0t200 0t200 0t200 0V500H0z" fill="#3d8fe0"/></svg>`
+};
+
+const ENG=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1L3 9h4l-1 6 6-8H8z" fill="currentColor"/></svg>`;
+
+const A=[
+{id:'gida-guvenligi',t:'Tehlike bölgesi: mutfağımızdaki görünmez saat',d:'Gıda güvenliği yalnızca fabrikaların değil, her mutfağın meselesi. Bir tabak yemeğin oda sıcaklığında geçirdiği saatleri birlikte ölçelim.',cat:'Bilim',au:'ela',dt:'12 Aralık 2026',m:8,e:'Tehlike bölgesi simülatörü',c:'food',
+b:`<p class="lead">Akşam yemeğinden kalan pilav tezgâhta soğumaya bırakılır, sonra unutulur. Sabah buzdolabına kaldırılır ve öğlen yeniden ısıtılır. Çoğumuz için sıradan bir gün. Mikrobiyoloji için ise bakterilerin saatlerce katlanarak çoğaldığı bir fırsat.</p>
+<p>Gıda güvenliğinde sık kullanılan kavramlardan biri <em>tehlike bölgesi</em>dir: yaklaşık 5 °C ile 60 °C arasındaki sıcaklık aralığı. Bu aralıkta pek çok bakteri hızla çoğalabilir ve uygun koşullarda bazı türlerin sayısı yaklaşık 20 dakikada iki katına çıkar.</p>
+<blockquote>Yemeği bozan şey çoğu zaman tarif değil, saattir.</blockquote>
+<h2>Katlanarak büyümenin sezgisi</h2>
+<p>İki katına çıkmak masum görünür. Ama 100 bakteri 20 dakikada 200, bir saatte 800, dört saatte yüz binlerce olur. Aşağıdaki motor bu büyümeyi basitleştirilmiş bir modelle canlandırıyor. Sıcaklığı ve süreyi değiştirip sonucun nasıl değiştiğini izleyin.</p>
+<div class="engine" id="eng-food"></div>
+<h2>Pratik kural: iki saat</h2>
+<p>Yaygın öneri, bozulabilir gıdaların oda sıcaklığında iki saatten, ortam 32 °C'nin üzerindeyse bir saatten fazla bekletilmemesidir. Büyük tencereler küçük kaplara bölünerek daha hızlı soğutulabilir. Yeniden ısıtırken yemeğin her noktasının iyice ısındığından emin olmak gerekir.</p>
+<p>Bu yazının doktrini basit: gıda güvenliği bir laboratuvar bilgisi olarak kalmamalı, her mutfağın gündelik alışkanlığına dönüşmeli. Görünmez saati görünür kılmak, bunun ilk adımı.</p>`},
+{id:'matrisin-duzeni',t:'Matrisin sessiz düzeni: denklemleri adım adım çözmek',d:'Üç bilinmeyenli bir sistemi çözen yüz satırlık bir C programı, sayısal analizin en zarif fikirlerinden birini saklıyor.',cat:'Teknoloji',au:'can',dt:'9 Aralık 2026',m:10,e:'Gauss eliminasyonu motoru',c:'matrix',
+b:`<p class="lead">Lisede öğrendiğimiz yok etme yöntemi aslında bir algoritmadır. Bilgisayarlar onu her gün milyarlarca kez çalıştırır: köprülerin yük hesabında, hava tahmininde, oyunların fizik motorlarında.</p>
+<p>Gauss eliminasyonu, bir denklem sistemini genişletilmiş bir matris olarak yazar ve satır işlemleriyle onu üst üçgen bir biçime indirir. Sonra son satırdan yukarı doğru çözüm tek tek bulunur. Kısmi pivotlama ise her adımda sütundaki mutlak değeri en büyük elemanı öne alarak yuvarlama hatalarını azaltır.</p>
+<blockquote>Karmaşık görünen bir sistem, doğru sırayla sorulan basit sorulara bölünebilir.</blockquote>
+<h2>Algoritmayı kendiniz çalıştırın</h2>
+<p>Aşağıdaki motor, Project-3 deposundaki C programının yaptığını tarayıcıda yapıyor. Katsayıları değiştirin ve her satır işlemini adım adım izleyin.</p>
+<div class="engine" id="eng-matrix"></div>
+<h2>Kodun söylediği, README'nin söylemediği</h2>
+<p>Orijinal programda determinant sıfır olduğunda bir uyarı yok. Pivot sıfıra yaklaştığında sonuç anlamsızlaşır. Yukarıdaki motor bu durumu yakalıyor ve sistemin tek bir çözümü olmadığını söylüyor. İyi bir algoritma yalnızca doğru cevabı bulmaz, cevap olmadığında da bunu dürüstçe söyler.</p>`},
+{id:'on-bes-dakika',t:'On beş dakikalık şehir bir lüks mü, bir hak mı?',d:'Gündelik ihtiyaçlarımızın yürüme mesafesinde olması, planlamanın yeni pusulası olabilir mi?',cat:'Şehir',au:'defne',dt:'5 Aralık 2026',m:7,c:'city',
+b:`<p class="lead">Bir sabah ekmek almak, çocuğu okula bırakmak ve bir parkta oturmak için arabaya ihtiyaç duymadığınızı düşünün. On beş dakikalık şehir fikri tam olarak bunu sorar: gündelik hayatın temel ihtiyaçları yürüme ya da bisiklet mesafesinde olabilir mi?</p>
+<p>Ortalama yürüme hızıyla on beş dakika, bir kilometreden biraz fazla bir yarıçap demek. Bu çemberin içine okul, sağlık ocağı, pazar ve yeşil alan sığdırmak, planlamanın ölçeğini otomobilden insana çevirmeyi gerektirir.</p>
+<blockquote>Şehri ölçmenin en adil birimi adımdır.</blockquote>
+<p>Bu yazı, yaya ölçeğinin bir tercih değil bir hak olarak ele alınması gerektiğini savunuyor.</p>`},
+{id:'algoritmik-adalet',t:'Algoritmik adalet: karar veren kodu kim denetler?',d:'Kredi başvurusundan iş ilanına kadar, görünmeyen kurallar hayatımıza yön veriyor. Şeffaflık bir lütuf değil, bir zorunluluk.',cat:'Toplum',au:'arda',dt:'1 Aralık 2026',m:9,c:'law',
+b:`<p class="lead">Bir başvurunun reddedildiğini öğrenirsiniz, ama nedenini kimse açıklayamaz. Çünkü kararı bir insan değil, eğitildiği verinin izlerini taşıyan bir model vermiştir.</p>
+<p>Algoritmik kararların hukuktaki yeri hâlâ tartışmalı. Bu yazı, etkilenen herkesin kararın gerekçesini öğrenme hakkı olması gerektiğini savunuyor.</p>
+<blockquote>Açıklanamayan bir karar, itiraz edilemeyen bir karardır.</blockquote>
+<p>Şeffaflık, denetlenebilirlik ve itiraz yolu: genç bir hukuk doktrininin üç sütunu.</p>`},
+{id:'dijital-yalnizlik',t:'Bağlantılı ama yalnız: ekranın öbür yüzü',d:'Hiç bu kadar çok bağlantımız olmamıştı. Peki neden bu kadar yalnız hissediyoruz?',cat:'Toplum',au:'arda',dt:'26 Kasım 2026',m:6,c:'alone',
+b:`<p class="lead">Telefonumuz cebimizde titreşir, bildirimler akar, ama akşamın sonunda konuştuğumuz insan sayısı azalır.</p>
+<p>Bu yazı, dijital bağlantının yüz yüze ilişkinin yerine değil yanına konması gerektiğini tartışıyor.</p>
+<blockquote>Bağlantı bir altyapıdır, yakınlık ise bir emektir.</blockquote>`},
+{id:'su-ayak-izi',t:'Bir fincan kahvenin görünmeyen suyu',d:'Tükettiğimiz her ürün, üretim zincirinde fark etmediğimiz kadar su taşır. Su ayak izi kavramına yakından bakış.',cat:'Çevre',au:'ela',dt:'20 Kasım 2026',m:5,c:'water',
+b:`<p class="lead">Su ayak izi, bir ürünün tüm üretim zinciri boyunca kullanılan tatlı suyun toplamıdır. Bardaktaki birkaç yüz mililitrenin arkasında çok daha büyük bir hacim saklıdır.</p>
+<p>Bu yazı, tüketim tercihlerimizi su üzerinden yeniden düşünmeyi öneriyor.</p>
+<blockquote>Görmediğimiz suyu da harcıyoruz.</blockquote>`}
+];
+
+const SL=[A[0],A[1],A[2],A[3]];let timer=null,cur=0,paused=false;
+const av=(k,cls='')=>`<span class="av ${cls}" style="background:${AU[k].c}">${AU[k].n.split(' ').map(s=>s[0]).join('')}</span>`;
+const cover=(a,badge=true)=>`<div class="cov">${C[a.c]}${badge&&a.e?`<span class="eng">${ENG}Etkileşimli</span>`:''}</div>`;
+const card=a=>`<a class="card" href="#${a.id}">${cover(a)}<span class="tag">${a.cat}</span><h3>${a.t}</h3><p>${a.d}</p><div class="meta">${av(a.au)}<b>${AU[a.au].n}</b><span>· ${a.m} dk okuma</span></div></a>`;
+
+let cat='Tümü',q='',who='';
+function list(){
+  const f=A.filter(a=>(cat==='Tümü'||a.cat===cat)&&(!who||a.au===who)&&(a.t+' '+a.d+' '+AU[a.au].n).toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')));
+  const g=$('grid');if(!g)return;
+  g.innerHTML=f.length?f.map(card).join(''):`<div class="empty">Bu aramaya uyan yazı bulunamadı.</div>`;
+  $('who').innerHTML=who?`${AU[who].n} yazıları gösteriliyor · <button class="chip" id="clr" style="min-height:32px">Temizle</button>`:'';
+  if(who)$('clr').onclick=()=>{who='';list()};
+}
+
+function home(){
+  const f=A[0];
+  $('app').innerHTML=`
+<section class="hero" id="kesfet" aria-roledescription="carousel" aria-label="Öne çıkan yazılar">
+  ${SL.map((a,i)=>`<a class="sl${i===0?' on':''}" href="#${a.id}" aria-hidden="${i!==0}" tabindex="${i===0?0:-1}"><div class="bgc">${C[a.c]}</div><div class="shade"></div><div class="sc"><span class="kick">${a.cat}${a.e?' · Etkileşimli':''}</span><h1>${a.t}</h1><p>${a.d}</p><span class="sby">${AU[a.au].n} · ${a.m} dk okuma</span><span class="cta">Yazıyı oku →</span></div></a>`).join('')}
+  <div class="hctl"><div class="hbars">${SL.map((a,i)=>`<button class="hb" data-i="${i}" aria-label="${i+1}. slayt"><i></i></button>`).join('')}</div><button class="hp" id="hp" aria-label="Duraklat">❚❚</button></div>
+</section>
+<section class="band" id="son"><div class="wrap">
+  <div class="sh"><h2>Son yazılar</h2><p>Genç düşünürlerin fikirleri; yazı, görsel ve etkileşimli motorlarla.</p></div>
+  <div class="bar"><div class="chips" role="group" aria-label="Kategoriler">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>
+  <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input id="q" type="search" placeholder="Yazı veya yazar ara" aria-label="Yazı veya yazar ara" value=""></label></div>
+  <p class="meta" id="who" style="margin:-8px 0 18px"></p>
+  <div class="grid" id="grid"></div>
+  <p class="note">Yazılar ve yazarlar tasarımı göstermek için hazırlanmış örneklerdir.</p>
+</div></section>
+<section class="band dark" id="motorlar"><div class="wrap engs">
+  <div><h2>Okumakla kalmayın, deneyin</h2><p style="margin-top:16px">Doktrinoloji'de bir yazı, içine gömülü etkileşimli bir motorla gelebilir. Okur fikri yalnızca okumaz, değişkenleri değiştirip sonucunu kendi gözüyle görür.</p>
+  <div class="steps"><div><i>1</i><p><b>Yazını yaz</b><span>Metni, görselleri ve alıntıları düzenle.</span></p></div><div><i>2</i><p><b>Motorunu ekle</b><span>Simülasyon, hesaplayıcı ya da görselleştirme.</span></p></div><div><i>3</i><p><b>Okurla buluş</b><span>Yazın, denenebilen bir argümana dönüşsün.</span></p></div></div></div>
+  <div class="etiles">${A.filter(a=>a.e).map(a=>`<a class="etile" href="#${a.id}">${cover(a,false)}<div class="t"><b>${a.e}</b><span>${a.t}</span></div></a>`).join('')}</div>
+</div></section>
+<section class="band" id="yazarlar"><div class="wrap">
+  <h2>Yazarlar</h2>
+  <p style="color:var(--mute);margin-top:12px;max-width:56ch">Her doktrinin arkasında bir isim var. Bir yazara tıklayın, yalnızca onun yazılarını görün.</p>
+  <div class="auths">${Object.entries(AU).map(([k,u])=>`<button class="auth" data-a="${k}">${av(k)}<b>${u.n}</b><span>${u.r}</span><em>${A.filter(a=>a.au===k).length} yazı</em></button>`).join('')}</div>
+</div></section>
+<section class="band write" id="yazar-ol"><div class="wrap wgrid">
+  <div><h2>Doktrinini dünyaya duyur</h2><p style="margin-top:16px;font-size:17px;max-width:50ch">Genç bir fikrin, düşünülmüş bir argümanın ya da yeni bir yaklaşımın varsa, burada yayımlanabilir. Editörlerimiz ilk taslağında sana eşlik eder.</p>
+  <ul>${['Ücretsiz yayın ve kalıcı bağlantı','Editör desteğiyle taslaktan yayına','Yazına etkileşimli motor ekleme imkânı','Okurlarla yorum ve tartışma'].map(t=>`<li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="10" stroke-width="1.6"/><path d="M6.5 11.5l3 3 6-6.5"/></svg>${t}</li>`).join('')}</ul></div>
+  <form id="f" novalidate>
+    <div class="two"><label>Ad soyad<input id="fn" required autocomplete="name"></label><label>E-posta<input id="fe" type="email" required autocomplete="email"></label></div>
+    <label>Kategori<select id="fc">${CATS.slice(1).map(c=>`<option>${c}</option>`).join('')}</select></label>
+    <label>Doktrininin başlığı<input id="ft" required placeholder="Örneğin: Gıda güvenliği her mutfağın meselesidir"></label>
+    <label>Kısa özet<textarea id="fs" placeholder="Fikrini birkaç cümleyle anlat"></textarea></label>
+    <button class="btn acc" type="submit">Başvuruyu gönder</button>
+    <div id="fok" aria-live="polite"></div>
+  </form>
+</div></section>`;
+  document.querySelectorAll('.chip[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll('.chip[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
+  $('q').oninput=e=>{q=e.target.value;list()};
+  document.querySelectorAll('.auth').forEach(b=>b.onclick=()=>{who=b.dataset.a;cat='Tümü';document.querySelectorAll('.chip[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='Tümü'));list();$('grid').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('f').onsubmit=e=>{e.preventDefault();const ok=$('fn').value.trim()&&/\S+@\S+\.\S+/.test($('fe').value)&&$('ft').value.trim();
+    $('fok').innerHTML=ok?'<div class="ok">Teşekkürler. Bu sayfa bir tasarım önizlemesi olduğu için başvuru henüz bir yere gönderilmedi.</div>':'<div class="warn">Lütfen ad, geçerli bir e-posta ve başlık girin.</div>'};
+  list();
+  const sl=[...document.querySelectorAll('.sl')],hb=[...document.querySelectorAll('.hb')];
+  const go=i=>{cur=(i+sl.length)%sl.length;sl.forEach((e,k)=>{e.classList.toggle('on',k===cur);e.setAttribute('aria-hidden',k!==cur);e.tabIndex=k===cur?0:-1});hb.forEach((b,k)=>{b.classList.toggle('on',k===cur);b.classList.toggle('done',k<cur)})};
+  const tick=()=>{clearInterval(timer);if(!paused)timer=setInterval(()=>go(cur+1),6500)};
+  hb.forEach(b=>b.onclick=()=>{go(+b.dataset.i);tick()});
+  $('hp').onclick=()=>{paused=!paused;$('kesfet').classList.toggle('paused',paused);$('hp').textContent=paused?'▶':'❚❚';$('hp').setAttribute('aria-label',paused?'Oynat':'Duraklat');tick()};
+  go(0);tick();
+}
+
+function article(a){
+  clearInterval(timer);
+  const rel=A.filter(x=>x!==a&&(x.cat===a.cat||x.au===a.au)).concat(A.filter(x=>x!==a)).filter((x,i,s)=>s.indexOf(x)===i).slice(0,3);
+  $('app').innerHTML=`<article class="band art">
+  <a class="back" href="#kesfet">← Tüm yazılar</a>
+  <header class="ahead"><span class="tag">${a.cat}${a.e?` · <span class="eng" style="margin-left:4px">${ENG}${a.e}</span>`:''}</span><h1>${a.t}</h1><p class="dek">${a.d}</p>
+  <div class="by">${av(a.au)}<div><b>${AU[a.au].n}</b><small>${a.dt} · ${a.m} dk okuma</small></div></div></header>
+  <div class="acov">${cover(a,false)}</div>
+  <div class="body" id="body">${a.b}</div>
+  <div class="abox">${av(a.au)}<div><small style="color:var(--mute);font-size:13px">Yazar</small><b>${AU[a.au].n}</b><p>${AU[a.au].b}</p></div></div>
+  <div class="share"><button class="btn ghost" id="cp">Bağlantıyı kopyala</button><a class="btn" href="#yazar-ol">Sen de yaz</a></div>
+  <section class="related"><h2>Okumaya devam et</h2><div class="grid" style="margin-top:24px">${rel.map(card).join('')}</div></section>
+  </article>`;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('cp').textContent='Kopyalandı'}catch(e){$('cp').textContent='Kopyalanamadı'}};
+  if($('eng-food'))food($('eng-food'));
+  if($('eng-matrix'))matrix($('eng-matrix'));
+}
+
+/* food engine */
+function food(el){
+  el.innerHTML=`<div class="ehead"><b>Tehlike bölgesi simülatörü</b><small>Basitleştirilmiş eğitim modeli, laboratuvar sonucu değildir</small></div>
+  <div class="fe"><div>
+    <div class="rng"><div><label for="ft2">Ortam sıcaklığı</label><output id="tv"></output></div><input type="range" id="ft2" min="0" max="70" value="30"><div class="zone" aria-hidden="true"><b id="zm"></b></div><div class="zl"><span style="left:0">0 °C</span><span style="left:7.14%">5</span><span style="left:85.7%">60</span><span style="right:0">70 °C</span></div></div>
+    <div class="rng"><div><label for="fh">Bekleme süresi</label><output id="hv"></output></div><input type="range" id="fh" min="0" max="480" step="15" value="240"></div>
+    <div class="verdict" id="vd"></div>
+  </div><div>
+    <small style="color:var(--mute)">Başlangıçta 100 bakteri varsa, tahmini sayı</small>
+    <div class="big" id="cnt"></div>
+    <div class="thermo" id="th" aria-hidden="true"></div>
+    <div class="scale"><span>0 sa</span><span id="hend"></span></div>
+  </div></div>`;
+  const g=T=>T<5||T>60?Infinity:20*2**((37-Math.min(T,37))/8)*(T>45?1+(T-45)/4:1);
+  const draw=()=>{
+    const T=+$('ft2').value,m=+$('fh').value,gt=g(T);
+    $('tv').textContent=T+' °C';$('hv').textContent=m<60?m+' dk':(m/60).toLocaleString('tr-TR',{maximumFractionDigits:2})+' saat';
+    $('zm').style.left=`calc(${T/70*100}% - 2px)`;
+    const N=k=>Math.min(100*2**(k/gt),1e12);
+    const n=isFinite(gt)?N(m):100;
+    $('cnt').textContent=n>=1e12?'trilyonlarca':Math.round(n).toLocaleString('tr-TR');
+    const bars=16,top=Math.max(Math.log10(n)-2,2);$('th').innerHTML=Array.from({length:bars},(_,i)=>{const v=isFinite(gt)?Math.log10(N(m*(i+1)/bars)):2;return `<i style="height:${Math.max(3,(v-2)/top*100)}%"></i>`}).join('');
+    $('hend').textContent=$('hv').textContent;
+    const lim=T>32?60:120;let c,t;
+    if(T<5){c='v0';t='Buzdolabı sıcaklığı: büyüme çok yavaş. Yine de saklama süresine dikkat edin.'}
+    else if(T>60){c='v0';t='Sıcak tutma: 60 °C üzerinde çoğu bakteri çoğalamaz.'}
+    else if(m<=lim){c='v1';t=`Tehlike bölgesindesiniz ama ${lim===60?'bir':'iki'} saat sınırının içindesiniz. Bir an önce soğutun ya da tüketin.`}
+    else{c='v2';t=`${lim===60?'32 °C üzerinde bir saat':'İki saat'} sınırı aşıldı. Yaygın öneri bu yemeğin atılmasıdır.`}
+    $('vd').className='verdict '+c;$('vd').textContent=t;
+  };
+  $('ft2').oninput=draw;$('fh').oninput=draw;draw();
+}
+
+/* matrix engine */
+function matrix(el){
+  const P=[[[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]],[[1,1,1,6],[0,2,5,-4],[2,5,-1,27]],[[1,2,3,6],[2,4,6,12],[1,1,1,3]]];
+  const V=['x','y','z'];let pi=0,S=null,si=0;
+  el.innerHTML=`<div class="ehead"><b>Gauss eliminasyonu motoru</b><small>Kısmi pivotlama ile 3 × 3 sistem</small></div>
+  <div class="eqs" id="me"></div>
+  <div class="row"><button class="btn acc" id="ms">Çöz</button><button class="btn ghost" id="mp">← Önceki</button><button class="btn ghost" id="mn">Sonraki →</button><button class="btn ghost" id="mx">Başka örnek</button></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b id="mt"></b><small id="mc" style="color:var(--mute)"></small></div>
+  <div class="mat" id="mm"></div><div class="dots" id="md"></div><p id="mnote" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p><div id="mr"></div>`;
+  const f=v=>{const r=Math.round(v*1e4)/1e4;return (Object.is(r,-0)?0:r).toLocaleString('tr-TR',{maximumFractionDigits:4})};
+  const cp=a=>a.map(r=>r.slice());
+  const inputs=m=>{$('me').innerHTML=m.map((r,i)=>`<div class="eq">${V.map((v,j)=>`<input id="m${i}${j}" inputmode="decimal" aria-label="Denklem ${i+1} ${v} katsayısı" value="${r[j]}"><span>${v}${j<2?' +':' ='}</span>`).join('')}<input id="m${i}3" inputmode="decimal" aria-label="Denklem ${i+1} sağ taraf" value="${r[3]}"></div>`).join('')};
+  const read=()=>{const m=[];for(let i=0;i<3;i++){m.push([]);for(let j=0;j<4;j++){const v=parseFloat($('m'+i+j).value.replace(',','.'));if(!isFinite(v))return null;m[i].push(v)}}return m};
+  const solve=m=>{const a=cp(m),L=[{a:cp(a),t:'Başlangıç matrisi',d:'Denklemler genişletilmiş matrise yerleşti.',h:[]}];let det=1;
+    for(let k=0;k<3;k++){let i=k,x=Math.abs(a[k][k]);for(let j=k+1;j<3;j++)if(Math.abs(a[j][k])>x){i=j;x=Math.abs(a[j][k])}
+      if(x<1e-12)return{L,sing:1};
+      if(i!==k){[a[k],a[i]]=[a[i],a[k]];det=-det;L.push({a:cp(a),t:`Satır değişimi R${k+1} ↔ R${i+1}`,d:`${k+1}. sütundaki en büyük eleman pivot konumuna alındı.`,p:k,h:[k,i]})}
+      else L.push({a:cp(a),t:`Pivot ${f(a[k][k])}`,d:'En büyük eleman zaten pivot konumunda.',p:k,h:[k]});
+      det*=a[k][k];
+      for(let r=k+1;r<3;r++){const c=a[r][k]/a[k][k];if(Math.abs(c)<1e-15)continue;for(let j=k;j<4;j++)a[r][j]-=c*a[k][j];a[r][k]=0;L.push({a:cp(a),t:`R${r+1} ← R${r+1} − ${f(c)} · R${k+1}`,d:`Çarpan ${f(c)}. ${r+1}. satırın ${k+1}. sütunu sıfırlandı.`,p:k,h:[r]})}}
+    const x=[0,0,0];for(let i=2;i>=0;i--){let s=a[i][3];for(let j=2;j>i;j--)s-=x[j]*a[i][j];x[i]=s/a[i][i];L.push({a:cp(a),t:`Geri yerine koyma x${i+1}`,d:`x${i+1} = ${f(x[i])}`,h:[i],x:x.slice(),u:i})}
+    return{L,x,det}};
+  const show=()=>{const s=S.L[si];$('mt').textContent=s.t;$('mc').textContent=`Adım ${si+1} / ${S.L.length}`;$('mnote').textContent=s.d;
+    $('mm').innerHTML=s.a.map((r,i)=>r.map((v,j)=>`${j===3?'<div class="sep"></div>':''}<div class="cell${Math.abs(v)<1e-12?' z':''}${s.p===i&&j===i?' p':s.h.includes(i)?' h':''}">${f(v)}</div>`).join('')).join('');
+    $('md').innerHTML=S.L.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+    $('mp').disabled=si===0;$('mn').disabled=si===S.L.length-1;
+    let h='';if(S.sing&&si===S.L.length-1)h='<div class="warn">Sıfırdan farklı pivot bulunamadı: determinant 0. Sistemin tek bir çözümü yok.</div>';
+    else if(s.x)h='<div class="res">'+[0,1,2].map(i=>`<div><small>x${i+1}</small><strong>${i>=s.u?f(s.x[i]):'?'}</strong></div>`).join('')+'</div>'+(si===S.L.length-1?`<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">Determinant ${f(S.det)}</p>`:'');
+    $('mr').innerHTML=h};
+  const run=()=>{const m=read();if(!m){$('mr').innerHTML='<div class="warn">Lütfen tüm kutulara sayı girin.</div>';return}S=solve(m);si=0;show()};
+  inputs(P[0]);run();
+  $('ms').onclick=run;$('mn').onclick=()=>{if(si<S.L.length-1){si++;show()}};$('mp').onclick=()=>{if(si>0){si--;show()}};
+  $('mx').onclick=()=>{pi=(pi+1)%P.length;inputs(P[pi]);run()};
+}
+
+function route(){
+  const h=location.hash.slice(1);const a=A.find(x=>x.id===h);
+  if(a){article(a);window.scrollTo(0,0);document.title=a.t+' · Doktrinoloji'}
+  else{const had=$('grid');if(!had)home();document.title='Doktrinoloji';
+    const t=h&&document.getElementById(h);if(t)t.scrollIntoView();else if(!had)window.scrollTo(0,0)}
+}
+const side=$('side'),scrim=$('scrim');
+document.querySelector('.sfoot div').innerHTML=CATS.slice(1).map(c=>`<button class="sc2" data-c="${c}">${c}</button>`).join('');
+const menu=o=>{side.classList.toggle('open',o);side.setAttribute('aria-hidden',!o);scrim.hidden=!o;$('mb').setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';if(o)$('mc2').focus()};
+$('mb').onclick=()=>menu(true);$('mc2').onclick=()=>menu(false);scrim.onclick=()=>menu(false);
+side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+side.querySelectorAll('.sc2').forEach(b=>b.onclick=()=>{menu(false);cat=b.dataset.c;who='';if(!$('grid')){location.hash='son'}else{document.querySelectorAll('.chip[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cat));list();$('son').scrollIntoView()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+window.addEventListener('hashchange',route);
+window.addEventListener('scroll',()=>{const b=$('body');if(!b){$('prog').style.width=0;return}const r=b.getBoundingClientRect();const p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight*.6)));$('prog').style.width=p*100+'%'},{passive:true});
+route();
+}
+</script>
+</body>
+</html>
