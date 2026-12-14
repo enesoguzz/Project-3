@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doğrusal denklem çözücü</title>
+<meta name="claude:search" content="Project-3 için tanıtım sitesi: C ile yazılmış, 3 bilinmeyenli doğrusal denklem sistemlerini Gauss eliminasyonu ve kısmi pivotlama ile çözen programı anlatır. Ziyaretçi katsayıları girip matrisin adım adım üst üçgen forma dönüşmesini ve geri yerine koyma ile çözümü izler. Beyaz zemin, siyah yazı, beton gri alanlar ve tek sarı vurgu; kaynak kodu ve dosya akışı da sayfadadır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#5b5b57,#a3a39d);--con:light-dark(#d8d8d4,#2a2a28);--con2:light-dark(#ececea,#222220);--line:light-dark(#111111,#ededea);--y:#ffe600;--yi:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+a{color:inherit}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;margin-bottom:18px}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}
+.mono,input,pre,.cell{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:20px;align-items:center;min-height:56px;flex-wrap:wrap}
+nav b{font-weight:700;margin-right:auto}
+nav .links{display:flex;gap:18px;overflow-x:auto}
+nav .links a{text-decoration:none;flex:none;padding:14px 0}
+nav .links a:hover{text-decoration:underline}
+
+header .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;color:var(--ink);margin-top:18px}
+.meta{color:var(--mute);font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:24px 0}
+.facts div{background:var(--bg);padding:12px 14px}
+.facts strong{display:block;font-size:26px;font-weight:500;line-height:1.1}
+.facts span{font-size:14px;color:var(--mute)}
+
+/* solver */
+.lab{background:var(--con);padding:clamp(16px,2.4vw,28px)}
+.lab h3{margin-bottom:12px}
+.eqs{display:grid;gap:8px}
+.eq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.eq input{width:4.2em;font-size:16px;padding:8px 6px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right;border-radius:0}
+.eq input:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.eq span{font-family:"IBM Plex Mono",monospace;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+button:hover{background:var(--con2)}
+button.go{background:var(--y);color:var(--yi);border-color:#111;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.stage{background:var(--bg);margin-top:18px;padding:16px;border:1px solid var(--line)}
+.stagehead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.stagehead b{font-size:17px}
+.stagehead span{color:var(--mute);font-size:14px}
+.mat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 6px minmax(0,1fr);gap:4px;font-size:clamp(14px,1.6vw,18px)}
+.cell{padding:10px 6px;text-align:right;background:var(--con2);transition:background .25s}
+.cell.z{color:var(--mute)}
+.cell.p{background:var(--y);color:var(--yi);font-weight:500}
+.cell.h{outline:2px solid var(--line);outline-offset:-2px}
+.bar{background:var(--line)}
+.note{margin-top:12px;font-size:15px;min-height:3em}
+.out{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.out div{border:1px solid var(--line);padding:8px 10px}
+.out small{display:block;color:var(--mute);font-size:13px}
+.out strong{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:20px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+.dots i{width:14px;height:6px;background:var(--con)}
+.dots i.on{background:var(--ink)}
+.err{background:var(--y);color:var(--yi);padding:10px 12px;margin-top:12px}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+
+/* flow */
+.alt{background:var(--con2)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:24px;border-top:2px solid var(--line)}
+.flow li{list-style:none;padding:16px 16px 8px 0;border-right:1px solid var(--con)}
+.flow li:last-child{border-right:0}
+.flow .f{font-family:"IBM Plex Mono",monospace;font-size:14px;background:var(--bg);border:1px solid var(--line);display:inline-block;padding:2px 8px;margin-bottom:8px}
+.flow p{font-size:15px}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow li{border-right:0;border-bottom:1px solid var(--con);padding-right:0}}
+ol.flow{padding:0}
+
+.algo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:12px}
+@media(max-width:800px){.algo{grid-template-columns:minmax(0,1fr)}}
+.algo div{border-top:2px solid var(--line);padding-top:12px}
+.algo p{font-size:15px}
+.formula{font-family:"IBM Plex Mono",monospace;font-size:14px;background:var(--con2);padding:8px 10px;display:block;margin-top:6px}
+
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+pre{background:#111;color:#ededea;padding:18px;margin:0;font-size:14px;line-height:1.5;max-height:560px}
+:root[data-theme=dark] pre{background:#0e0e0d}
+
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+@media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}}
+.limits div{background:var(--bg);padding:16px}
+.limits p{font-size:15px;margin:6px 0 0}
+.limits code{background:var(--con2);padding:0 4px;font-size:14px}
+
+footer{background:#111;color:#ededea}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--y)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap band" style="padding-block:0">
+  <b>Project-3</b>
+  <div class="links"><a href="#coz">Dene</a><a href="#akis">Dosya akışı</a><a href="#algoritma">Algoritma</a><a href="#kod">Kaynak kod</a><a href="#notlar">Notlar</a></div>
+</div></nav>
+
+<header class="band" id="coz"><div class="wrap">
+  <div>
+    <h1>Üç denklem, üç bilinmeyen, tek bir C programı</h1>
+    <p class="lead">Project-3, bir doğrusal denklem sistemini dosyadan okuyup Gauss eliminasyonu ile çözen ve sonucu yine dosyaya yazan küçük bir C programıdır. Sağdaki çözücü aynı algoritmayı tarayıcıda çalıştırır: katsayıları değiştirin, matrisin adım adım üst üçgene inişini izleyin.</p>
+    <div class="facts">
+      <div><strong>3 × 4</strong><span>genişletilmiş matris</span></div>
+      <div><strong>~100</strong><span>satır C kodu</span></div>
+      <div><strong>3</strong><span>metin dosyası</span></div>
+    </div>
+    <p class="meta">Program <code>equations.txt</code> dosyasından <code>2x3y-1z=5</code> biçimindeki satırları okur ve çözümü <code>output.txt</code> dosyasına <code>x1 = …</code> olarak yazar.</p>
+  </div>
+
+  <div class="lab" aria-label="Etkileşimli çözücü">
+    <h3>Sistemi girin</h3>
+    <div class="eqs" id="eqs"></div>
+    <div class="row">
+      <button class="go" id="solve">Çöz</button>
+      <button id="prev" aria-label="Önceki adım">← Önceki</button>
+      <button id="next" aria-label="Sonraki adım">Sonraki →</button>
+      <button id="ex">Başka örnek</button>
+    </div>
+    <p class="sample">Başlangıçta örnek bir sistem yüklüdür.</p>
+    <div class="stage">
+      <div class="stagehead"><b id="stitle">Başlangıç matrisi</b><span id="scount"></span></div>
+      <div class="mat" id="mat"></div>
+      <div class="dots" id="dots"></div>
+      <p class="note" id="note"></p>
+      <div id="result"></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt" id="akis"><div class="wrap">
+  <h2>Dosyadan dosyaya: programın yolculuğu</h2>
+  <p>README'de anlatıldığı gibi program girişi ve çıkışı metin dosyalarıyla yapar. Dosyalardan biri açılamazsa “File couldn't be opened” uyarısı verip durur.</p>
+  <ol class="flow">
+    <li><span class="f">equations.txt</span><h3>Denklemleri oku</h3><p>Her satır <code>%dx%dy%dz=%d</code> kalıbıyla taranır: x, y, z katsayıları ve sağ taraf.</p></li>
+    <li><span class="f">input.txt</span><h3>Ara kayıt</h3><p>Okunan dört sayı boşlukla ayrılarak <code>input.txt</code> dosyasına eklenir ve matrise aktarılır.</p></li>
+    <li><span class="f">a[3][4]</span><h3>Pivotla</h3><p>Her sütunda mutlak değeri en büyük eleman aranır, gerekirse satırlar yer değiştirir.</p></li>
+    <li><span class="f">üst üçgen</span><h3>Eleme</h3><p>Pivotun altındaki katsayılar, satır çarpanıyla çıkarılarak sıfırlanır.</p></li>
+    <li><span class="f">output.txt</span><h3>Geri yerine koy</h3><p>Son satırdan başlayarak x3, x2, x1 bulunur ve dosyaya yazılır.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" id="algoritma"><div class="wrap">
+  <h2>Kısmi pivotlamalı Gauss eliminasyonu</h2>
+  <p>Programın kalbi, sayısal analizin en bilinen yöntemlerinden biridir. Üç aşaması aşağıda, koddaki karşılıklarıyla birlikte.</p>
+  <div class="algo">
+    <div><h3>Satır değiştirme</h3><p>k. sütunda, k. satır ve altındaki elemanlardan mutlak değeri en büyük olan seçilir. Bu, küçük bir pivota bölmekten doğan yuvarlama hatalarını azaltır.</p><span class="formula">if (fabs(a[j][k]) &gt; x) i = j;</span></div>
+    <div><h3>Satır dönüşümü</h3><p>Pivotun altındaki her satır için bir çarpan hesaplanır ve pivot satırının o kadar katı çıkarılır. Böylece k. sütunda pivotun altı sıfır olur.</p><span class="formula">x = a[i][k] / a[k][k];<br>a[i][j] -= x * a[k][j];</span></div>
+    <div><h3>Geri yerine koyma</h3><p>Üst üçgen matriste son denklemde tek bilinmeyen kalır. Bulunan değerler yukarı doğru yerine konarak diğerleri çözülür.</p><span class="formula">x = a[i][n] − Σ res[j]·a[i][j];<br>res[i] = x / a[i][i];</span></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="kod"><div class="wrap">
+  <div class="codehead"><h2 style="margin:0">Kaynak kod</h2><button id="copy">Kodu kopyala</button></div>
+  <pre id="src">#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+#include &lt;ctype.h&gt;
+#ifdef NAN
+#endif
+#define n 3 // Matrix Capacity
+
+int main()
+{
+    int b, y, z, e, i, j, k;
+    int c = 0;
+    double x;
+    char answer;
+    double a[n][n + 1];
+    double res[n];
+    FILE* in;
+    FILE* out;
+    FILE* equation;
+    in = fopen(&quot;input.txt&quot;, &quot;a+&quot;);
+    out = fopen(&quot;output.txt&quot;, &quot;w+&quot;);
+    equation = fopen(&quot;equations.txt&quot;, &quot;r&quot;);
+    
+        
+
+    
+
+    if (in == NULL || out == NULL)
+    {
+        printf(&quot;File couldn&#x27;t be opened\n&quot;);
+        return -1;
+    }
+
+    for (c = 0; c &lt; n; c++)
+    {
+        fscanf(equation, &quot;%dx%dy%dz=%d\n&quot;, &amp;b, &amp;y, &amp;z, &amp;e);
+        fprintf(in, &quot;%d %d %d %d\n&quot;, b, y, z, e);
+        for (j = 0; j &lt; n + 1; j++)
+        {
+            fscanf(in, &quot;%d&quot;, &amp;a[c][j]);
+        }
+    }
+
+
+    for (i = 0; i &lt; n; i++) // Initialization of the resulting array with zeros
+    {
+        res[i] = 0;
+    }
+
+    for (k = 0; k &lt; n; k++)
+    {
+        x = fabs(a[k][k]);
+        i = k;
+        for (j = k + 1; j &lt; n; j++)
+        {
+            if (fabs(a[j][k]) &gt; x)
+            {
+                i = j;
+                x = fabs(a[j][k]);
+            }
+        }
+
+
+        if (i != k) //Change lines
+        {
+            for (j = k; j &lt; n + 1; j++)
+            {
+                x = a[k][j];
+                a[k][j] = a[i][j];
+                a[i][j] = x;
+            }
+        }
+
+        for (i = k + 1; i &lt; n; i++) //Let&#x27;s transform the strings.
+        {
+            x = a[i][k] / a[k][k];      //Row Factor
+            for (j = k; j &lt; n + 1; j++) //Converting the elements of a string.
+            {
+                a[i][j] -= x * a[k][j];
+            }
+        }
+    }
+
+    for (i = n - 1; i &gt;= 0; i--)
+    {
+        x = a[i][n];
+        for (j = n - 1; j &gt;= i; j--)
+        {
+            if (j &gt; i)
+            {
+                x -= res[j] * a[i][j];
+            }
+            if (j == i)
+            {
+                x /= a[i][j];
+            }
+        }
+        res[i] = x;
+    }
+
+    for (i = 0; i &lt; n; i++)
+    {
+        fprintf(out, &quot;x%d = %lf\n&quot;, i + 1, res[i]);
+    }
+    
+}</pre>
+  <p class="meta" style="margin-top:10px">Depodaki dosya adı: “Linear Equations: A program in C which solves a system of linear equations”. Derlemek için dosyayı <code>main.c</code> olarak kaydedip <code>gcc main.c -o solver -lm</code> komutunu kullanabilirsiniz.</p>
+</div></section>
+
+<section class="band" id="notlar"><div class="wrap">
+  <h2>Kodu incelerken fark ettiklerimiz</h2>
+  <p>Program çalışan bir çekirdeğe sahip; README ile kod arasında ve bazı ayrıntılarda geliştirmeye açık noktalar var.</p>
+  <div class="limits">
+    <div><h3>Determinant ve “çözüm yok” uyarısı</h3><p>README determinantın bulunduğunu ve çözüm yoksa uyarı verildiğini söylüyor, ancak kodda bu kontrol yok. Pivot sıfır olduğunda program sıfıra bölüp <code>nan</code> ya da <code>inf</code> yazar. Bu sayfadaki çözücü determinantı pivotların çarpımı olarak hesaplar ve tekil sistemi bildirir.</p></div>
+    <div><h3>Tam sayı ile double karışıyor</h3><p><code>a</code> dizisi <code>double</code>, fakat <code>fscanf(in, "%d", &amp;a[c][j])</code> tam sayı biçimiyle okuyor. Doğru biçim <code>%lf</code> olmalı; aksi halde değerler bozuk okunabilir.</p></div>
+    <div><h3>Aynı dosyada okuma ve yazma</h3><p><code>input.txt</code> “a+” kipinde açılıp önce yazılıyor, sonra hemen okunuyor. Araya <code>fseek</code> veya <code>rewind</code> girmeden bu davranış tanımsızdır; değerleri doğrudan <code>b, y, z, e</code> değişkenlerinden matrise almak daha güvenli olur.</p></div>
+    <div><h3>Küçük temizlikler</h3><p><code>equations.txt</code> için NULL kontrolü yapılmıyor, dosyalar <code>fclose</code> ile kapatılmıyor, <code>main</code> bir değer döndürmeden bitiyor. Katsayılar yalnızca tam sayı ve biçim boşluksuz <code>2x3y-1z=5</code> olmalı.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Project-3 · C ile doğrusal denklem sistemi çözücü</span>
+  <a href="https://github.com/enesoguzz/Project-3">GitHub'da depo</a>
+</div></footer>
+
+<script>
+{
+const presets=[
+  [[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]],
+  [[1,1,1,6],[0,2,5,-4],[2,5,-1,27]],
+  [[4,-2,1,11],[-2,4,-2,-16],[1,-2,4,17]],
+  [[1,2,3,6],[2,4,6,12],[1,1,1,3]]
+];
+const V=['x','y','z'];
+let pi=0, steps=[], si=0;
+const $=id=>document.getElementById(id);
+
+function fmt(v){if(!isFinite(v))return String(v);const r=Math.round(v*1e6)/1e6;return (Object.is(r,-0)?0:r).toLocaleString('tr-TR',{maximumFractionDigits:4})}
+
+function drawInputs(m){
+  $('eqs').innerHTML=m.map((r,i)=>`<div class="eq">${V.map((v,j)=>`<input id="c${i}${j}" inputmode="decimal" aria-label="Denklem ${i+1}, ${v} katsayısı" value="${r[j]}"><span>${v}${j<2?' +':' ='}</span>`).join('')}<input id="c${i}3" inputmode="decimal" aria-label="Denklem ${i+1}, sağ taraf" value="${r[3]}"></div>`).join('');
+}
+function readInputs(){
+  const m=[];
+  for(let i=0;i<3;i++){m.push([]);for(let j=0;j<4;j++){const v=parseFloat(String($('c'+i+j).value).replace(',','.'));if(!isFinite(v))return null;m[i].push(v)}}
+  return m;
+}
+const cp=a=>a.map(r=>r.slice());
+
+function gauss(m){
+  const a=cp(m),n=3,S=[];let det=1;
+  S.push({a:cp(a),t:'Başlangıç matrisi',d:'equations.txt dosyasından okunan katsayılar genişletilmiş matrise yerleşti.',hl:[]});
+  for(let k=0;k<n;k++){
+    let i=k,x=Math.abs(a[k][k]);
+    for(let j=k+1;j<n;j++)if(Math.abs(a[j][k])>x){i=j;x=Math.abs(a[j][k])}
+    if(x<1e-12){return {S,sing:true}}
+    if(i!==k){[a[k],a[i]]=[a[i],a[k]];det=-det;S.push({a:cp(a),t:`Satır değişimi: R${k+1} ↔ R${i+1}`,d:`${k+1}. sütunda mutlak değeri en büyük eleman ${fmt(a[k][k])}, bu yüzden satırlar yer değiştirdi.`,p:[k,k],hl:[k,i]})}
+    else S.push({a:cp(a),t:`Pivot: a${k+1}${k+1} = ${fmt(a[k][k])}`,d:`${k+1}. sütunda en büyük eleman zaten pivot konumunda; satır değişimi gerekmiyor.`,p:[k,k],hl:[k]});
+    det*=a[k][k];
+    for(let r=k+1;r<n;r++){
+      const f=a[r][k]/a[k][k];
+      if(Math.abs(f)<1e-15)continue;
+      for(let j=k;j<=n;j++)a[r][j]-=f*a[k][j];
+      a[r][k]=0;
+      S.push({a:cp(a),t:`R${r+1} ← R${r+1} − (${fmt(f)}) · R${k+1}`,d:`Satır çarpanı ${fmt(f)}. Bu çıkarma ile ${r+1}. satırın ${k+1}. sütunu sıfırlandı.`,p:[k,k],hl:[r]});
+    }
+  }
+  const res=[0,0,0];
+  for(let i=n-1;i>=0;i--){
+    let x=a[i][n];for(let j=n-1;j>i;j--)x-=res[j]*a[i][j];
+    res[i]=x/a[i][i];
+    S.push({a:cp(a),t:`Geri yerine koyma: x${i+1}`,d:`x${i+1} = ${fmt(res[i])}. Matris artık üst üçgen; ${i+1}. satırdaki bilinenler çıkarılıp pivota bölündü.`,hl:[i],x:res.slice(),upto:i});
+  }
+  return {S,res,det};
+}
+
+function show(){
+  const s=steps.S[si];
+  $('stitle').textContent=s.t;
+  $('scount').textContent=`Adım ${si+1} / ${steps.S.length}`;
+  $('note').textContent=s.d;
+  $('mat').innerHTML=s.a.map((r,i)=>r.map((v,j)=>{
+    let c='cell';if(Math.abs(v)<1e-12)c+=' z';if(s.p&&s.p[0]===i&&s.p[1]===j)c+=' p';else if(s.hl.includes(i))c+=' h';
+    return (j===3?'<div class="bar"></div>':'')+`<div class="${c}">${fmt(v)}</div>`}).join('')).join('');
+  $('dots').innerHTML=steps.S.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+  $('prev').disabled=si===0;$('next').disabled=si===steps.S.length-1;
+  let h='';
+  if(steps.sing&&si===steps.S.length-1)h='<div class="err">Bir sütunda sıfırdan farklı pivot bulunamadı: determinant 0. Sistemin tek çözümü yok (ya hiç çözüm yok ya da sonsuz çözüm var). Orijinal C programı bu durumda sıfıra bölüp nan yazar.</div>';
+  else if(s.x){h='<div class="out">'+[0,1,2].map(i=>`<div><small>x${i+1}${i>=s.upto?'':' (bekliyor)'}</small><strong>${i>=s.upto?fmt(s.x[i]):'?'}</strong></div>`).join('')+'</div>';
+    if(si===steps.S.length-1)h+=`<p class="sample" style="color:var(--ink)">Determinant: <b>${fmt(steps.det)}</b>. output.txt içeriği: <span class="mono">${steps.res.map((v,i)=>`x${i+1} = ${v.toFixed(6)}`).join(' · ')}</span></p>`}
+  $('result').innerHTML=h;
+}
+function run(toEnd){
+  const m=readInputs();
+  if(!m){$('result').innerHTML='<div class="err">Lütfen tüm kutulara sayı girin.</div>';return}
+  steps=gauss(m);si=toEnd?steps.S.length-1:0;show();
+  try{localStorage.setItem('p3-m',JSON.stringify(m))}catch(e){}
+}
+let start=presets[0];
+try{const s=JSON.parse(localStorage.getItem('p3-m'));if(Array.isArray(s)&&s.length===3)start=s}catch(e){}
+drawInputs(start);run(false);si=0;show();
+
+$('solve').addEventListener('click',()=>run(false));
+$('next').addEventListener('click',()=>{if(si<steps.S.length-1){si++;show()}});
+$('prev').addEventListener('click',()=>{if(si>0){si--;show()}});
+$('ex').addEventListener('click',()=>{pi=(pi+1)%presets.length;drawInputs(presets[pi]);run(false)});
+$('eqs').addEventListener('keydown',e=>{if(e.key==='Enter')run(false)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('src').textContent);$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı'}setTimeout(()=>$('copy').textContent='Kodu kopyala',1800)});
+}
+</script>
+</body>
+</html>
