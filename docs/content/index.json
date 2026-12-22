@@ -1,0 +1,88 @@
+{
+  "articles": [
+    {
+      "slug": "gida-guvenligi",
+      "title": "Tehlike bölgesi: mutfağımızdaki görünmez saat",
+      "dek": "Gıda güvenliği yalnızca fabrikaların değil, her mutfağın meselesi. Bir tabak yemeğin oda sıcaklığında geçirdiği saatleri birlikte ölçelim.",
+      "cat": "Bilim",
+      "author": "ela",
+      "date": "2026-12-12",
+      "minutes": 8,
+      "engine": "Tehlike bölgesi simülatörü",
+      "cover": "builtin:food",
+      "status": "published",
+      "featured": true,
+      "sample": true
+    },
+    {
+      "slug": "matrisin-duzeni",
+      "title": "Matrisin sessiz düzeni: denklemleri adım adım çözmek",
+      "dek": "Üç bilinmeyenli bir sistemi çözen yüz satırlık bir C programı, sayısal analizin en zarif fikirlerinden birini saklıyor.",
+      "cat": "Teknoloji",
+      "author": "can",
+      "date": "2026-12-09",
+      "minutes": 10,
+      "engine": "Gauss eliminasyonu motoru",
+      "cover": "builtin:matrix",
+      "status": "published",
+      "featured": true,
+      "sample": true
+    },
+    {
+      "slug": "on-bes-dakika",
+      "title": "On beş dakikalık şehir bir lüks mü, bir hak mı?",
+      "dek": "Gündelik ihtiyaçlarımızın yürüme mesafesinde olması, planlamanın yeni pusulası olabilir mi?",
+      "cat": "Şehir",
+      "author": "defne",
+      "date": "2026-12-05",
+      "minutes": 7,
+      "engine": "",
+      "cover": "builtin:city",
+      "status": "published",
+      "featured": true,
+      "sample": true
+    },
+    {
+      "slug": "algoritmik-adalet",
+      "title": "Algoritmik adalet: karar veren kodu kim denetler?",
+      "dek": "Kredi başvurusundan iş ilanına kadar, görünmeyen kurallar hayatımıza yön veriyor. Şeffaflık bir lütuf değil, bir zorunluluk.",
+      "cat": "Toplum",
+      "author": "arda",
+      "date": "2026-12-01",
+      "minutes": 9,
+      "engine": "",
+      "cover": "builtin:law",
+      "status": "published",
+      "featured": true,
+      "sample": true
+    },
+    {
+      "slug": "dijital-yalnizlik",
+      "title": "Bağlantılı ama yalnız: ekranın öbür yüzü",
+      "dek": "Hiç bu kadar çok bağlantımız olmamıştı. Peki neden bu kadar yalnız hissediyoruz?",
+      "cat": "Toplum",
+      "author": "arda",
+      "date": "2026-11-26",
+      "minutes": 6,
+      "engine": "",
+      "cover": "builtin:alone",
+      "status": "published",
+      "featured": false,
+      "sample": true
+    },
+    {
+      "slug": "su-ayak-izi",
+      "title": "Bir fincan kahvenin görünmeyen suyu",
+      "dek": "Tükettiğimiz her ürün, üretim zincirinde fark etmediğimiz kadar su taşır. Su ayak izi kavramına yakından bakış.",
+      "cat": "Çevre",
+      "author": "ela",
+      "date": "2026-11-20",
+      "minutes": 5,
+      "engine": "",
+      "cover": "builtin:water",
+      "status": "published",
+      "featured": false,
+      "sample": true
+    }
+  ]
+}

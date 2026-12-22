@@ -1,0 +1,15 @@
+{
+  "slug": "algoritmik-adalet",
+  "title": "Algoritmik adalet: karar veren kodu kim denetler?",
+  "dek": "Kredi başvurusundan iş ilanına kadar, görünmeyen kurallar hayatımıza yön veriyor. Şeffaflık bir lütuf değil, bir zorunluluk.",
+  "cat": "Toplum",
+  "author": "arda",
+  "date": "2026-12-01",
+  "minutes": 9,
+  "engine": "",
+  "cover": "builtin:law",
+  "status": "published",
+  "featured": true,
+  "sample": true,
+  "body": "Bir başvurunun reddedildiğini öğrenirsiniz, ama nedenini kimse açıklayamaz. Çünkü kararı bir insan değil, eğitildiği verinin izlerini taşıyan bir model vermiştir.\n\nAlgoritmik kararların hukuktaki yeri hâlâ tartışmalı. Bu yazı, etkilenen herkesin kararın gerekçesini öğrenme hakkı olması gerektiğini savunuyor.\n\n> Açıklanamayan bir karar, itiraz edilemeyen bir karardır.\n\nŞeffaflık, denetlenebilirlik ve itiraz yolu: genç bir hukuk doktrininin üç sütunu.\n"
+}
