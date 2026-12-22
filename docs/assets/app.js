@@ -83,7 +83,7 @@ ${engs.length?`<section class="band dark" id="motorlar"><div class="wrap engs">
 </div></section>
 ${write?`<section class="band write" id="yazar-ol"><div class="wrap wgrid">
   <div><h2>Doktrinini dünyaya duyur</h2><p style="margin-top:16px;font-size:17px;max-width:50ch">Genç bir fikrin, düşünülmüş bir argümanın ya da yeni bir yaklaşımın varsa, burada yayımlanabilir. Editörlerimiz ilk taslağında sana eşlik eder.</p>
-  <ul>${['Ücretsiz yayın ve kalıcı bağlantı','Editör desteğiyle taslaktan yayına','Yazına etkileşimli motor ekleme imkânı'].map(t=>`<li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="10" stroke-width="1.6"/><path d="M6.5 11.5l3 3 6-6.5"/></svg>${t}</li>`).join('')}</ul></div>
+  <ul>${['1011 kuralı: en fazla 1000 kelime, 1 başlık, 1 görsel','Ücretsiz yayın ve kalıcı bağlantı','Editör desteğiyle taslaktan yayına','Yazına etkileşimli motor ekleme imkânı'].map(t=>`<li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="10" stroke-width="1.6"/><path d="M6.5 11.5l3 3 6-6.5"/></svg>${t}</li>`).join('')}</ul></div>
   <form id="f" novalidate>
     <label>Ad soyad<input id="fn" required autocomplete="name"></label>
     <label>Kategori<select id="fc">${site.categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>

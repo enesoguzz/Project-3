@@ -75,3 +75,4 @@ dialog h2{font-size:24px;margin-bottom:18px}
 #toast div{background:#0b0d12;color:#fff;padding:14px 18px;font-size:15px;font-weight:500;border-left:4px solid #7f8bff}
 #toast div.err{border-color:#ff6b4a}
 .busy{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:90;display:grid;place-items:center;font-weight:700;font-size:18px;color:#0b0d12}
+.wc{font-size:13px;font-weight:600;color:var(--mute);text-align:right;padding:8px 2px 0}.wc.over{color:#b3261e}
