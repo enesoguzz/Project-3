@@ -1,10 +1,10 @@
 // Doktrinoloji yönetim paneli. Sunucu yoktur: içerik, GitHub API'si üzerinden doğrudan depoya kaydedilir
 // ve GitHub Pages siteyi bir iki dakika içinde yeniden yayımlar.
-import {render,esc,engineLabel,readMinutes,trDate,ENGINE_NAMES,WORD_LIMIT,wordCount,hasHeading,hasInlineImage} from '../assets/md.js?v=7';
-import {genAll} from '../assets/gen.js?v=7';
-import {COVERS} from '../assets/covers.js?v=7';
-import {ENGINES} from '../assets/engines.js?v=7';
-import {CFG} from './config.js?v=7';
+import {render,esc,engineLabel,readMinutes,trDate,ENGINE_NAMES,WORD_LIMIT,wordCount,hasHeading,hasInlineImage} from '../assets/md.js?v=8';
+import {genAll} from '../assets/gen.js?v=8';
+import {COVERS} from '../assets/covers.js?v=8';
+import {ENGINES} from '../assets/engines.js?v=8';
+import {CFG} from './config.js?v=8';
 
 const $=id=>document.getElementById(id);
 const root=$('root');

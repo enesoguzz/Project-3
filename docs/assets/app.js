@@ -1,6 +1,6 @@
-import {render,esc,trDate} from './md.js?v=7';
-import {COVERS} from './covers.js?v=7';
-import {ENGINES} from './engines.js?v=7';
+import {render,esc,trDate} from './md.js?v=8';
+import {COVERS} from './covers.js?v=8';
+import {ENGINES} from './engines.js?v=8';
 
 const $=id=>document.getElementById(id);
 const meta=n=>document.querySelector(`meta[name="${n}"]`)?.content||'';
@@ -65,19 +65,18 @@ ${SL.length?`<section class="hero" id="kesfet" aria-roledescription="carousel" a
   ${SL.length>1?`<div class="hctl"><div class="hbars" style="grid-template-columns:repeat(${SL.length},minmax(0,1fr))">${SL.map((a,i)=>`<button class="hb" data-i="${i}" aria-label="${i+1}. slayt"><i></i></button>`).join('')}</div><button class="hp" id="hp" aria-label="Duraklat">❚❚</button></div>`:''}
 </section>`:`<section class="band" id="kesfet"><div class="wrap"><h1 style="font-size:clamp(36px,5.6vw,72px)">${esc(site.title)}</h1><p style="margin-top:16px;font-size:19px;color:var(--mute);max-width:52ch">${esc(site.tagline)}</p></div></section>`}
 <section class="band" id="son"><div class="wrap">
-  <div class="sh"><h2>Son yazılar</h2><p>Genç düşünürlerin fikirleri; yazı, görsel ve etkileşimli motorlarla.</p></div>
+  <div class="sh"><h2>Son yazılar</h2></div>
   <div class="bar"><div class="chips" role="group" aria-label="Kategoriler">${cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div>
   <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input id="q" type="search" placeholder="Yazı veya yazar ara" aria-label="Yazı veya yazar ara" value=""></label></div>
   <p class="meta" id="who" style="margin:-8px 0 18px"></p>
   <div class="grid" id="grid"></div>
 </div></section>
 ${engs.length?`<section class="band dark" id="motorlar"><div class="wrap engs">
-  <div><h2>Okumakla kalmayın, deneyin</h2><p style="margin-top:16px">Doktrinoloji'de bir yazı, içine gömülü etkileşimli bir motorla gelebilir. Okur fikri yalnızca okumaz, değişkenleri değiştirip sonucunu kendi gözüyle görür.</p></div>
+  <div><h2>Okumakla kalmayın, deneyin</h2></div>
   <div class="etiles">${engs.map(a=>`<a class="etile" href="${link(a)}">${cover(a,false)}<div class="t"><b>${esc(a.engine)}</b><span>${esc(a.title)}</span></div></a>`).join('')}</div>
 </div></section>`:''}
 <section class="band" id="yazarlar"><div class="wrap">
   <h2>Yazarlar</h2>
-  <p style="color:var(--mute);margin-top:12px;max-width:56ch">Her doktrinin arkasında bir isim var. Bir yazara tıklayın, yalnızca onun yazılarını görün.</p>
   <div class="auths">${Object.entries(site.authors).map(([k,u])=>`<button class="auth" data-a="${esc(k)}">${av(k)}<b>${esc(u.name)}</b><span>${esc(u.role)}</span><em>${A.filter(a=>a.author===k).length} yazı</em></button>`).join('')}</div>
 </div></section>
 ${write?`<section class="band write" id="yazar-ol"><div class="wrap wgrid">
