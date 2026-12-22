@@ -211,7 +211,7 @@ async function viewEdit(slug){
   let pt;const preview=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(!$('pv')||$('body-in')!==ta)return;read();
     const eng=engineLabel(a.body),wc=wordCount(a.body);
     $('e-wc').textContent=`${wc} / ${WORD_LIMIT} kelime`+(wc>WORD_LIMIT?` · ${wc-WORD_LIMIT} kelime fazla`:'');$('e-wc').classList.toggle('over',wc>WORD_LIMIT);
-    $('pv').innerHTML=`<header class="ahead"><span class="tag">${esc(a.cat)}${eng?` · ${esc(eng)}`:''}</span><h1>${esc(a.title||'Başlıksız yazı')}</h1><p class="dek">${esc(a.dek)}</p><div class="by">${av(a.author)}<div><b>${esc(au(a.author).name)}</b><small>${trDate(a.date)} · ${readMinutes(a.body)} dk okuma</small></div></div></header>
+    $('pv').innerHTML=`<header class="ahead"><p class="kick2"><a>${esc(a.cat)}</a><span>${trDate(a.date)}</span><span>${readMinutes(a.body)} dk okuma</span></p><h1>${esc(a.title||'Başlıksız yazı')}</h1><p class="dek">${esc(a.dek)}</p><div class="by">${av(a.author)}<div><b>${esc(au(a.author).name)}</b><small>${esc(au(a.author).role)}</small></div></div></header>
     <div class="acov"><div class="cov">${coverArt(a.cover)}</div></div><div class="body">${render(a.body,{img:src})}</div>`;
     $('pv').querySelectorAll('.engine[data-engine]').forEach(el=>{const f=ENGINES[el.dataset.engine];if(f)f(el);else el.textContent='Bilinmeyen motor: '+el.dataset.engine});
   },250)};
