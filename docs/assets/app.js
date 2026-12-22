@@ -72,8 +72,7 @@ ${SL.length?`<section class="hero" id="kesfet" aria-roledescription="carousel" a
   <div class="grid" id="grid"></div>
 </div></section>
 ${engs.length?`<section class="band dark" id="motorlar"><div class="wrap engs">
-  <div><h2>Okumakla kalmayın, deneyin</h2><p style="margin-top:16px">Doktrinoloji'de bir yazı, içine gömülü etkileşimli bir motorla gelebilir. Okur fikri yalnızca okumaz, değişkenleri değiştirip sonucunu kendi gözüyle görür.</p>
-  <div class="steps"><div><i>1</i><p><b>Yazını yaz</b><span>Metni, görselleri ve alıntıları düzenle.</span></p></div><div><i>2</i><p><b>Motorunu ekle</b><span>Simülasyon, hesaplayıcı ya da görselleştirme.</span></p></div><div><i>3</i><p><b>Okurla buluş</b><span>Yazın, denenebilen bir argümana dönüşsün.</span></p></div></div></div>
+  <div><h2>Okumakla kalmayın, deneyin</h2><p style="margin-top:16px">Doktrinoloji'de bir yazı, içine gömülü etkileşimli bir motorla gelebilir. Okur fikri yalnızca okumaz, değişkenleri değiştirip sonucunu kendi gözüyle görür.</p></div>
   <div class="etiles">${engs.map(a=>`<a class="etile" href="${link(a)}">${cover(a,false)}<div class="t"><b>${esc(a.engine)}</b><span>${esc(a.title)}</span></div></a>`).join('')}</div>
 </div></section>`:''}
 <section class="band" id="yazarlar"><div class="wrap">
@@ -127,14 +126,15 @@ async function article(){
   const u=au(a.author),rel=A.filter(x=>x!==m&&(x.cat===a.cat||x.author===a.author)).concat(A.filter(x=>x!==m)).filter((x,i,s)=>s.indexOf(x)===i).slice(0,3);
   document.title=`${a.title} · ${site.title}`;
   $('app').innerHTML=`<article class="band art">
-  <a class="back" href="./#son">← Tüm yazılar</a>
-  <header class="ahead"><span class="tag">${esc(a.cat)}${a.engine?` · <span class="eng" style="margin-left:4px">${ENG}${esc(a.engine)}</span>`:''}</span><h1>${esc(a.title)}</h1><p class="dek">${esc(a.dek)}</p>
-  <div class="by">${av(a.author)}<div><b>${esc(u.name)}</b><small>${trDate(a.date)} · ${a.minutes} dk okuma</small></div></div></header>
+  <header class="ahead">
+  <p class="kick2"><a href="./?kategori=${encodeURIComponent(a.cat)}#son">${esc(a.cat)}</a><span>${trDate(a.date)}</span><span>${a.minutes} dk okuma</span></p>
+  <h1>${esc(a.title)}</h1><p class="dek">${esc(a.dek)}</p>
+  <div class="by">${av(a.author)}<div><b>${esc(u.name)}</b>${u.role?`<small>${esc(u.role)}</small>`:''}</div></div></header>
   <div class="acov">${cover(a,false)}</div>
   <div class="body" id="body">${render(a.body)}</div>
   <div class="abox">${av(a.author)}<div><small style="color:var(--mute);font-size:13px">Yazar</small><b>${esc(u.name)}</b><p>${esc(u.bio)}</p></div></div>
-  <div class="share"><button class="btn ghost" id="cp">Bağlantıyı kopyala</button>${navigator.share?'<button class="btn ghost" id="sh">Paylaş</button>':''}${site.contactEmail?'<a class="btn" href="./#yazar-ol">Sen de yaz</a>':''}</div>
-  ${rel.length?`<section class="related"><h2>Okumaya devam et</h2><div class="grid" style="margin-top:24px">${rel.map(card).join('')}</div></section>`:''}
+  <div class="share"><a class="btn ghost" href="./#son">← Tüm yazılar</a><button class="btn ghost" id="cp">Bağlantıyı kopyala</button>${navigator.share?'<button class="btn ghost" id="sh">Paylaş</button>':''}</div>
+  ${rel.length?`<section class="related"><h2>Okumaya devam et</h2><div class="grid" style="margin-top:20px">${rel.map(card).join('')}</div></section>`:''}
   </article>`;
   const url=document.querySelector('link[rel=canonical]')?.href||location.href;
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('cp').textContent='Kopyalandı'}catch(e){$('cp').textContent='Kopyalanamadı'}};
