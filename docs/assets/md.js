@@ -50,7 +50,13 @@ export function engineLabel(md){
   if(!m)return '';
   return m[1]?(ENGINE_NAMES[m[1]]||'Etkileşimli motor'):(m[2].trim()||'Etkileşimli motor');
 }
-export const readMinutes=md=>Math.max(1,Math.round(String(md||'').replace(/```[\s\S]*?```/g,'').split(/\s+/).filter(Boolean).length/200));
+// 1011 kuralı: en fazla 1000 kelime, 1 başlık (yalnızca yazının başlığı), 1 görsel (kapak)
+export const WORD_LIMIT=1000;
+export const wordCount=md=>String(md||'').replace(/```[\s\S]*?```/g,' ').replace(/^\[\[motor:[\w-]+\]\]\s*$/gm,' ').replace(/\]\([^)]*\)/g,' ').split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
+const prose=md=>String(md||'').replace(/```[\s\S]*?```/g,'');
+export const hasHeading=md=>/^#{1,6}\s+\S/m.test(prose(md));
+export const hasInlineImage=md=>/!\[[^\]]*\]\([^)]*\)/.test(prose(md));
+export const readMinutes=md=>Math.max(1,Math.round(wordCount(md)/200));
 
 const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 export const trDate=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}`:''};

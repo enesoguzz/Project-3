@@ -1,6 +1,6 @@
 // Doktrinoloji yönetim paneli. Sunucu yoktur: içerik, GitHub API'si üzerinden doğrudan depoya kaydedilir
 // ve GitHub Pages siteyi bir iki dakika içinde yeniden yayımlar.
-import {render,esc,engineLabel,readMinutes,trDate,ENGINE_NAMES} from '../assets/md.js';
+import {render,esc,engineLabel,readMinutes,trDate,ENGINE_NAMES,WORD_LIMIT,wordCount,hasHeading,hasInlineImage} from '../assets/md.js';
 import {genAll} from '../assets/gen.js';
 import {COVERS} from '../assets/covers.js';
 import {ENGINES} from '../assets/engines.js';
@@ -177,7 +177,7 @@ async function viewEdit(slug){
     busy('');
   }else ed={orig:null,a:{slug:'',title:'',dek:'',cat:site.categories[0]||'',author:Object.keys(site.authors)[0]||'',date:today(),cover:'',status:'draft',featured:false,body:''}};
   const a=ed.a,isNew=!ed.orig;
-  frame('yazilar',`<div class="ah"><div><h1>${isNew?'Yeni yazı':'Yazıyı düzenle'}</h1><p>${isNew?'Taslak olarak kaydedebilir ya da doğrudan yayımlayabilirsiniz.':`Durum: ${a.status==='published'?'Yayında':'Taslak'}`}</p></div>
+  frame('yazilar',`<div class="ah"><div><h1>${isNew?'Yeni yazı':'Yazıyı düzenle'}</h1><p><b>1011 kuralı:</b> en fazla ${WORD_LIMIT} kelime, 1 başlık, 1 görsel. ${isNew?'Taslak olarak kaydedebilir ya da doğrudan yayımlayabilirsiniz.':`Durum: ${a.status==='published'?'Yayında':'Taslak'}`}</p></div>
   <div class="savebar"><a class="btn ghost" href="#yazilar">Vazgeç</a><button class="btn ghost" id="sd">${a.status==='published'?'Yayından kaldır':'Taslak kaydet'}</button><button class="btn acc" id="sp">${a.status==='published'?'Güncelle':'Yayımla'}</button></div></div>
   <div class="edgrid"><div class="panel">
     <label class="fld">Başlık<input id="e-title" value="${esc(a.title)}" placeholder="Yazının başlığı"></label>
@@ -188,20 +188,19 @@ async function viewEdit(slug){
       <label class="fld">Kategori<select id="e-cat">${[...new Set([...site.categories,a.cat].filter(Boolean))].map(c=>`<option${c===a.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
       <label class="fld">Tarih<input id="e-date" type="date" value="${esc(a.date)}"></label>
     </div>
-    <div class="fld">Kapak görseli<div class="covpick"><div class="cov" id="e-cov"></div><div><button class="btn ghost sm" id="e-up" type="button">Görsel yükle</button> <button class="btn ghost sm" id="e-rm" type="button">Kaldır</button><div class="hint" style="margin-top:8px">Yatay bir görsel seçin. Otomatik küçültülür.</div></div></div></div>
+    <div class="fld">Görsel<small>Her yazının tek bir görseli olur. Konuyu bir bakışta özetleyen, sade ve yormayan bir görsel seçin.</small><div class="covpick"><div class="cov" id="e-cov"></div><div><button class="btn ghost sm" id="e-up" type="button">Görsel yükle</button> <button class="btn ghost sm" id="e-rm" type="button">Kaldır</button><div class="hint" style="margin-top:8px">Yatay bir görsel seçin. Otomatik küçültülür.</div></div></div></div>
     <label class="chk"><input type="checkbox" id="e-feat"${a.featured?' checked':''}>Ana sayfadaki büyük slaytta öne çıkar</label>
     <div class="fld" style="margin-bottom:0">Yazı
       <div><div class="tb" role="toolbar" aria-label="Biçimlendirme">
         <button type="button" data-w="**|**|kalın" title="Kalın"><b>K</b></button><button type="button" data-w="*|*|italik" title="İtalik"><i>İ</i></button>
-        <button type="button" data-l="## " title="Ara başlık">Başlık</button><button type="button" data-l="### " title="Alt başlık">Alt başlık</button>
         <button type="button" data-l="> " title="Öne çıkan alıntı">Alıntı</button><button type="button" data-l="- " title="Madde listesi">Liste</button>
-        <button type="button" data-w="[|](https://)|bağlantı metni" title="Bağlantı">Bağlantı</button><button type="button" id="e-img" title="Yazının içine görsel ekle">Görsel</button>
+        <button type="button" data-w="[|](https://)|bağlantı metni" title="Bağlantı">Bağlantı</button>
         <select id="e-eng" aria-label="Motor ekle"><option value="">Motor ekle…</option>${Object.entries(ENGINE_NAMES).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}<option value="ozel">Kendi motorum (HTML)</option></select>
-      </div><textarea id="body-in" spellcheck="true" placeholder="Yazınızı buraya yazın…">${esc(a.body)}</textarea></div>
+      </div><textarea id="body-in" spellcheck="true" placeholder="Yazınızı buraya yazın…">${esc(a.body)}</textarea><div class="wc" id="e-wc" aria-live="polite"></div></div>
       <details class="help"><summary>Yazım ipuçları</summary><ul>
         <li>Paragrafları boş bir satırla ayırın. İlk paragraf büyük baş harfle başlar.</li>
-        <li><code>## Başlık</code>, <code>**kalın**</code>, <code>*italik*</code>, <code>&gt; alıntı</code>, <code>- madde</code>, <code>[metin](https://adres)</code></li>
-        <li>Görsel altına açıklama: <code>![Açıklama](görsel-adresi)</code></li>
+        <li><code>**kalın**</code>, <code>*italik*</code>, <code>&gt; alıntı</code>, <code>- madde</code>, <code>[metin](https://adres)</code></li>
+        <li><b>1011 kuralı:</b> her yazı en fazla ${WORD_LIMIT} kelime, 1 başlık ve 1 görselden oluşur. Bu yüzden yazının içine ara başlık ya da ek görsel eklenmez.</li>
         <li>Kendi motorunuz, <code>\`\`\`motor Başlık</code> ile başlayıp <code>\`\`\`</code> ile biten bloğa yazdığınız HTML, CSS ve JavaScript'tir. Güvenli bir çerçevede, yazının içinde çalışır.</li></ul></details>
     </div>
   </div>
@@ -210,7 +209,8 @@ async function viewEdit(slug){
   const ta=$('body-in');
   const read=()=>{a.title=$('e-title').value.trim();a.dek=$('e-dek').value.trim();if(isNew)a.slug=slugify($('e-slug').value);a.author=$('e-author').value;a.cat=$('e-cat').value;a.date=$('e-date').value||today();a.featured=$('e-feat').checked;a.body=ta.value};
   let pt;const preview=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(!$('pv')||$('body-in')!==ta)return;read();
-    const eng=engineLabel(a.body);
+    const eng=engineLabel(a.body),wc=wordCount(a.body);
+    $('e-wc').textContent=`${wc} / ${WORD_LIMIT} kelime`+(wc>WORD_LIMIT?` · ${wc-WORD_LIMIT} kelime fazla`:'');$('e-wc').classList.toggle('over',wc>WORD_LIMIT);
     $('pv').innerHTML=`<header class="ahead"><span class="tag">${esc(a.cat)}${eng?` · ${esc(eng)}`:''}</span><h1>${esc(a.title||'Başlıksız yazı')}</h1><p class="dek">${esc(a.dek)}</p><div class="by">${av(a.author)}<div><b>${esc(au(a.author).name)}</b><small>${trDate(a.date)} · ${readMinutes(a.body)} dk okuma</small></div></div></header>
     <div class="acov"><div class="cov">${coverArt(a.cover)}</div></div><div class="body">${render(a.body,{img:src})}</div>`;
     $('pv').querySelectorAll('.engine[data-engine]').forEach(el=>{const f=ENGINES[el.dataset.engine];if(f)f(el);else el.textContent='Bilinmeyen motor: '+el.dataset.engine});
@@ -227,7 +227,6 @@ async function viewEdit(slug){
   const block=text=>{const s=ta.selectionStart,pre=ta.value.slice(0,s);const lead=!pre||pre.endsWith('\n\n')?'':pre.endsWith('\n')?'\n':'\n\n';ta.setSelectionRange(s,s);insert(lead+text+'\n\n')};
   root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [l,r,ph]=b.dataset.w.split('|');const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd)||ph;insert(l+sel+r,l.length,l.length+sel.length)});
   root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const s=ta.selectionStart,ls=ta.value.lastIndexOf('\n',s-1)+1;ta.setSelectionRange(ls,ls);insert(b.dataset.l);ta.setSelectionRange(s+b.dataset.l.length,s+b.dataset.l.length)});
-  $('e-img').onclick=()=>pickImage(p=>block(`![Görsel açıklaması](${p})`));
   $('e-eng').onchange=e=>{const v=e.target.value;e.target.value='';if(v)block(v==='ozel'?TEMPLATE:`[[motor:${v}]]`)};
 
   const save=async status=>{
@@ -235,7 +234,14 @@ async function viewEdit(slug){
     if(!a.title){toast('Lütfen bir başlık girin.',true);$('e-title').focus();return}
     if(!a.slug){toast('Lütfen yazının adresini girin.',true);$('e-slug').focus();return}
     if(!site.authors[a.author]){toast('Lütfen önce Yazarlar bölümünden bir yazar ekleyin.',true);return}
-    if(status==='published'&&!a.body.trim()){toast('Boş bir yazı yayımlanamaz.',true);return}
+    if(status==='published'){
+      const wc=wordCount(a.body);
+      if(!a.body.trim()){toast('Boş bir yazı yayımlanamaz.',true);return}
+      if(wc>WORD_LIMIT){toast(`1011 kuralı: yazı en fazla ${WORD_LIMIT} kelime olabilir. Şu an ${wc} kelime, ${wc-WORD_LIMIT} kelime kısaltın.`,true);return}
+      if(hasHeading(a.body)){toast('1011 kuralı: yazıda tek başlık olur. Lütfen "#" ile başlayan ara başlık satırlarını kaldırın.',true);return}
+      if(hasInlineImage(a.body)){toast('1011 kuralı: yazıda tek görsel olur. Lütfen yazının içindeki görselleri kaldırın.',true);return}
+      if(!a.cover){toast('1011 kuralı: yayımlamak için bir görsel yükleyin.',true);return}
+    }
     const {body,...rest}=a;const metaNew={...rest,status,minutes:readMinutes(body),engine:engineLabel(body)};
     const ok=await run(status==='published'?'Yayımlanıyor…':'Kaydediliyor…',()=>commit(`${status==='published'?'Yayımlandı':'Taslak'}: ${a.title}`,(s,ix)=>{
       const i=ix.articles.findIndex(x=>x.slug===a.slug);
