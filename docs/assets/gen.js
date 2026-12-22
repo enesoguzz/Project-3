@@ -1,6 +1,9 @@
 // Doktrinoloji: içerikten üretilen dosyalar (sayfa iskeletleri, site haritası, RSS).
 // Yönetim paneli her kayıtta, scripts/build.mjs ise elle çalıştırıldığında bunu kullanır.
-import {esc} from './md.js';
+import {esc} from './md.js?v=7';
+
+// Tarayıcı önbelleği: sitenin kodu (CSS/JS) her değiştiğinde bu sayıyı artırın.
+export const V='7';
 
 const FONTS=`<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">`;
 const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--acc)"/><path d="M9 8h6.5a8 8 0 0 1 0 16H9z" fill="none" stroke="#fff" stroke-width="3"/><rect x="13" y="13.5" width="5" height="5" fill="#fff"/></svg>`;
@@ -32,7 +35,7 @@ ${base?`<base href="${esc(base)}">\n`:''}${kind==='404'?'<meta name="robots" con
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="feed.xml">
 ${FONTS}
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=${V}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>
 </head>
 <body>
@@ -46,7 +49,7 @@ ${FONTS}
 <aside class="side" id="side" aria-label="Menü" aria-hidden="true"></aside>
 <main id="app"><div class="band boot"><div class="wrap"><h1>${esc(art?art.title:site.title)}</h1><p>${esc(desc)}</p><noscript><p>Bu siteyi görüntülemek için tarayıcınızda JavaScript'in açık olması gerekir.</p></noscript></div></div></main>
 <footer class="band" id="foot"></footer>
-<script type="module" src="assets/app.js"></script>
+<script type="module" src="assets/app.js?v=${V}"></script>
 </body>
 </html>
 `;
