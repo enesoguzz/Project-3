@@ -1,0 +1,43 @@
+{
+  "title": "Doktrinoloji",
+  "tagline": "Genç düşünürlerin doktrinlerini yazı, görsel ve etkileşimli motorlarla yayımladığı açık platform.",
+  "url": "https://enesoguzz.github.io/Project-3/",
+  "contactEmail": "",
+  "categories": [
+    "Bilim",
+    "Teknoloji",
+    "Şehir",
+    "Toplum",
+    "Çevre"
+  ],
+  "authors": {
+    "ela": {
+      "name": "Ela Karaman",
+      "role": "Gıda mühendisliği öğrencisi",
+      "color": "#e8553a",
+      "bio": "Mutfaktan laboratuvara uzanan sorular soruyor. Gıda güvenliğini herkesin anlayabileceği bir dille anlatmayı amaçlıyor.",
+      "photo": ""
+    },
+    "can": {
+      "name": "Can Aydın",
+      "role": "Matematik ve yazılım",
+      "color": "#2a3bff",
+      "bio": "Algoritmaların arkasındaki sezgiyi görselleştirmeyi seviyor. Sayısal yöntemler üzerine yazıyor.",
+      "photo": ""
+    },
+    "defne": {
+      "name": "Defne Yurt",
+      "role": "Şehir plancısı adayı",
+      "color": "#d99a17",
+      "bio": "Şehirleri yürüyerek okuyor. Yaya ölçeğinde planlama ve kamusal alan üzerine çalışıyor.",
+      "photo": ""
+    },
+    "arda": {
+      "name": "Arda Çelik",
+      "role": "Hukuk ve teknoloji",
+      "color": "#0f8f8a",
+      "bio": "Algoritmik kararların hukuktaki yerini sorguluyor. Dijital haklar üzerine yazıyor.",
+      "photo": ""
+    }
+  }
+}
