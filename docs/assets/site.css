@@ -359,3 +359,4 @@ h2{font-size:clamp(24px,2.6vw,32px)}
 @media(max-width:600px){.art{padding-top:0}.acov{margin-inline:calc(-1 * max(5vw,16px));margin-bottom:22px}.acov .cov{aspect-ratio:16/10}}
 .art{max-width:calc(720px + 2 * max(5vw,16px))}
 .ahead{margin-bottom:30px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.auths{margin-top:20px}
