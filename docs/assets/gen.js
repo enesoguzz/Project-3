@@ -1,16 +1,16 @@
 // Doktrinoloji: içerikten üretilen dosyalar (sayfa iskeletleri, site haritası, RSS).
-// Yönetim paneli her kayıtta, scripts/build.mjs ise elle çalıştırıldığında bunu kullanır.
-import {esc} from './md.js?v=8';
+// scripts/build.mjs kullanır; scripts/sync.mjs de veritabanından içerik çektikten sonra onu çalıştırır.
+import {esc} from './md.js?v=9';
 
 // Tarayıcı önbelleği: sitenin kodu (CSS/JS) her değiştiğinde bu sayıyı artırın.
-export const V='8';
+export const V='9';
 
 const FONTS=`<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">`;
 const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--acc)"/><path d="M9 8h6.5a8 8 0 0 1 0 16H9z" fill="none" stroke="#fff" stroke-width="3"/><rect x="13" y="13.5" width="5" height="5" fill="#fff"/></svg>`;
 
 export const siteUrl=site=>String(site.url||'').replace(/\/*$/,'/');
 const published=ix=>ix.articles.filter(a=>a.status==='published').sort((a,b)=>b.date.localeCompare(a.date));
-const imageOf=(site,a)=>siteUrl(site)+(a&&a.cover&&!a.cover.startsWith('builtin:')?a.cover:'assets/og.png');
+const imageOf=(site,a)=>a&&/^https:/.test(a.cover)?a.cover:siteUrl(site)+(a&&a.cover&&!a.cover.startsWith('builtin:')?a.cover:'assets/og.png');
 
 export function shell(site,{title,desc,path='',base='',art=null,kind='home'}){
   const url=siteUrl(site)+path,img=imageOf(site,art),au=art&&site.authors[art.author];
@@ -73,6 +73,6 @@ export function genAll(site,ix){
   for(const a of published(ix))out[`yazi/${a.slug}/index.html`]=shell(site,{title:`${a.title} · ${site.title}`,desc:a.dek,path:`yazi/${a.slug}/`,base:'../../',art:a,kind:'article'});
   out['sitemap.xml']=sitemap(site,ix);
   out['feed.xml']=feed(site,ix);
-  out['robots.txt']=`User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${u}sitemap.xml\n`;
+  out['robots.txt']=`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /uye/\n\nSitemap: ${u}sitemap.xml\n`;
   return out;
 }

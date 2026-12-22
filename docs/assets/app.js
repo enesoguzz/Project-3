@@ -1,15 +1,28 @@
-import {render,esc,trDate} from './md.js?v=8';
-import {COVERS} from './covers.js?v=8';
-import {ENGINES} from './engines.js?v=8';
+import {render,esc,trDate} from './md.js?v=9';
+import {COVERS} from './covers.js?v=9';
+import {ENGINES} from './engines.js?v=9';
+import {DB} from './db.config.js?v=9';
 
 const $=id=>document.getElementById(id);
 const meta=n=>document.querySelector(`meta[name="${n}"]`)?.content||'';
 const qs=new URLSearchParams(location.search);
 const kind=meta('dok:kind')||'home';
-const slug=meta('dok:slug')||qs.get('yazi')||'';
+// Yeni yayımlanan bir yazının sayfası henüz üretilmemişse GitHub Pages 404.html'i açar; yazı yine de gösterilir.
+const slug=meta('dok:slug')||qs.get('yazi')||(kind==='404'&&location.pathname.match(/\/yazi\/([a-z0-9-]+)\/?$/)?.[1])||'';
 const isHome=kind==='home'&&!slug;
 const H=isHome?'':'./';               // ana sayfadaki bölümlere bağlantı öneki
-const json=p=>fetch(p,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
+const json=(p,o)=>fetch(p,{cache:'no-cache',...o}).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
+// Güncel içerik veritabanından gelir; veritabanı yanıt vermezse depodaki son kopya gösterilir.
+const live=q=>DB.url?json(`${DB.url}/rest/v1/${q}`,{headers:{apikey:DB.key},signal:AbortSignal.timeout(2500)}):Promise.reject(new Error('db yok'));
+async function content(){
+  const copy=Promise.all([json('content/site.json'),json('content/index.json')]);copy.catch(()=>{});
+  try{const d=await live('rpc/public_site');if(d.site)return [d.site,d]}catch(e){}
+  return copy;
+}
+async function bodyOf(slug){
+  try{const d=await live(`articles?slug=eq.${slug}&status=eq.published&select=body`);if(d[0])return d[0]}catch(e){}
+  return json(`content/yazilar/${slug}.json`);
+}
 
 let site,A=[],timer=null,cur=0,paused=false;
 let cat=qs.get('kategori')||'Tümü',who=qs.get('yazar')||'',q='';
@@ -26,15 +39,15 @@ const card=a=>`<a class="card" href="${link(a)}">${cover(a)}<span class="tag">${
 const sampleNote=()=>A.some(a=>a.sample)?'Örnek olarak işaretli yazılar tasarımı göstermek için hazırlanmıştır.':'';
 
 function chrome(){
-  const write=!!site.contactEmail;
+  const write=!!DB.url;
   $('side').innerHTML=`<div class="shead"><span>Menü</span><button class="mb" id="mc2" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg></button></div>
-  <a href="${H}#kesfet">Keşfet</a><a href="${H}#son">Son yazılar</a>${A.some(a=>a.engine)?`<a href="${H}#motorlar">Etkileşimli yazılar</a>`:''}<a href="${H}#yazarlar">Yazarlar</a>${write?`<a href="${H}#yazar-ol">Yazar ol</a>`:''}
+  <a href="${H}#kesfet">Keşfet</a><a href="${H}#son">Son yazılar</a>${A.some(a=>a.engine)?`<a href="${H}#motorlar">Etkileşimli yazılar</a>`:''}<a href="${H}#yazarlar">Yazarlar</a>${write?'<a href="uye/#uyelik">Üyelik oluştur</a><a href="uye/#giris">Giriş yap</a>':''}
   <div class="sfoot"><b>Kategoriler</b><div>${site.categories.map(c=>`<a class="sc2" href="./?kategori=${encodeURIComponent(c)}#son" data-c="${esc(c)}">${esc(c)}</a>`).join('')}</div></div>`;
   $('foot').innerHTML=`<div class="wrap">
   <div><a class="logo" href="./" style="padding:0;color:var(--ink)">${document.querySelector('nav .logo svg').outerHTML}DOKTRİNOLOJİ</a><p style="margin-top:12px">${esc(site.tagline)}</p></div>
   <div><h4>Keşfet</h4><a href="${H}#son">Son yazılar</a>${A.some(a=>a.engine)?`<a href="${H}#motorlar">Etkileşimli yazılar</a>`:''}<a href="${H}#yazarlar">Yazarlar</a></div>
   <div><h4>Kategoriler</h4>${site.categories.slice(0,5).map(c=>`<a href="./?kategori=${encodeURIComponent(c)}#son">${esc(c)}</a>`).join('')}</div>
-  <div><h4>Platform</h4>${write?`<a href="${H}#yazar-ol">Yazar ol</a>`:''}<a href="feed.xml">RSS</a></div>
+  <div><h4>Platform</h4>${write?'<a href="uye/#uyelik">Üyelik oluştur</a><a href="uye/#giris">Giriş yap</a>':''}<a href="feed.xml">RSS</a></div>
   <div class="copy"><span>© ${new Date().getFullYear()} ${esc(site.title)}</span><span>${sampleNote()}</span></div></div>`;
   const side=$('side'),scrim=$('scrim');
   const menu=o=>{side.classList.toggle('open',o);side.setAttribute('aria-hidden',!o);scrim.hidden=!o;$('mb').setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';if(o)$('mc2').focus()};
@@ -57,7 +70,7 @@ function list(){
 }
 
 function home(){
-  const feat=A.filter(a=>a.featured),SL=(feat.length?feat:A).slice(0,5),engs=A.filter(a=>a.engine).slice(0,4),write=!!site.contactEmail;
+  const feat=A.filter(a=>a.featured),SL=(feat.length?feat:A).slice(0,5),engs=A.filter(a=>a.engine).slice(0,4);
   const cats=['Tümü',...site.categories];if(!cats.includes(cat))cat='Tümü';
   $('app').innerHTML=`
 ${SL.length?`<section class="hero" id="kesfet" aria-roledescription="carousel" aria-label="Öne çıkan yazılar">
@@ -78,27 +91,10 @@ ${engs.length?`<section class="band dark" id="motorlar"><div class="wrap engs">
 <section class="band" id="yazarlar"><div class="wrap">
   <h2>Yazarlar</h2>
   <div class="auths">${Object.entries(site.authors).map(([k,u])=>`<button class="auth" data-a="${esc(k)}">${av(k)}<b>${esc(u.name)}</b><span>${esc(u.role)}</span><em>${A.filter(a=>a.author===k).length} yazı</em></button>`).join('')}</div>
-</div></section>
-${write?`<section class="band write" id="yazar-ol"><div class="wrap wgrid">
-  <div><h2>Doktrinini dünyaya duyur</h2><p style="margin-top:16px;font-size:17px;max-width:50ch">Genç bir fikrin, düşünülmüş bir argümanın ya da yeni bir yaklaşımın varsa, burada yayımlanabilir. Editörlerimiz ilk taslağında sana eşlik eder.</p>
-  <ul>${['1011 kuralı: en fazla 1000 kelime, 1 başlık, 1 görsel','Ücretsiz yayın ve kalıcı bağlantı','Editör desteğiyle taslaktan yayına','Yazına etkileşimli motor ekleme imkânı'].map(t=>`<li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="10" stroke-width="1.6"/><path d="M6.5 11.5l3 3 6-6.5"/></svg>${t}</li>`).join('')}</ul></div>
-  <form id="f" novalidate>
-    <label>Ad soyad<input id="fn" required autocomplete="name"></label>
-    <label>Kategori<select id="fc">${site.categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
-    <label>Doktrininin başlığı<input id="ft" required placeholder="Örneğin: Gıda güvenliği her mutfağın meselesidir"></label>
-    <label>Kısa özet<textarea id="fs" placeholder="Fikrini birkaç cümleyle anlat"></textarea></label>
-    <button class="btn acc" type="submit">Başvuruyu e-postayla gönder</button>
-    <div id="fok" aria-live="polite"></div>
-  </form>
-</div></section>`:''}`;
+</div></section>`;
   document.querySelectorAll('.chip[data-c]').forEach(b=>b.onclick=()=>setCat(b.dataset.c));
   $('q').oninput=e=>{q=e.target.value;list()};
   document.querySelectorAll('.auth').forEach(b=>b.onclick=()=>{setCat('Tümü');who=b.dataset.a;list();$('son').scrollIntoView({behavior:'smooth',block:'start'})});
-  if($('f'))$('f').onsubmit=e=>{e.preventDefault();
-    if(!($('fn').value.trim()&&$('ft').value.trim())){$('fok').innerHTML='<div class="warn">Lütfen adınızı ve doktrininizin başlığını girin.</div>';return}
-    const body=`Ad soyad: ${$('fn').value.trim()}\nKategori: ${$('fc').value}\nBaşlık: ${$('ft').value.trim()}\n\n${$('fs').value.trim()}`;
-    location.href=`mailto:${site.contactEmail}?subject=${encodeURIComponent('Yazar başvurusu: '+$('ft').value.trim())}&body=${encodeURIComponent(body)}`;
-    $('fok').innerHTML='<div class="ok">E-posta uygulamanız başvurunuzla birlikte açıldı. Göndermeniz yeterli.</div>'};
   list();
   const sl=[...document.querySelectorAll('.sl')],hb=[...document.querySelectorAll('.hb')];
   if(sl.length>1){
@@ -120,7 +116,7 @@ function missing(){
 
 async function article(){
   const m=A.find(x=>x.slug===slug);if(!m)return missing();
-  let a;try{a=await json(`content/yazilar/${slug}.json`)}catch(e){return missing()}
+  let a;try{a=await bodyOf(slug)}catch(e){return missing()}
   a={...a,...m};
   const u=au(a.author),rel=A.filter(x=>x!==m&&(x.cat===a.cat||x.author===a.author)).concat(A.filter(x=>x!==m)).filter((x,i,s)=>s.indexOf(x)===i).slice(0,3);
   document.title=`${a.title} · ${site.title}`;
@@ -135,7 +131,7 @@ async function article(){
   <div class="share"><a class="btn ghost" href="./#son">← Tüm yazılar</a><button class="btn ghost" id="cp">Bağlantıyı kopyala</button>${navigator.share?'<button class="btn ghost" id="sh">Paylaş</button>':''}</div>
   ${rel.length?`<section class="related"><h2>Okumaya devam et</h2><div class="grid" style="margin-top:20px">${rel.map(card).join('')}</div></section>`:''}
   </article>`;
-  const url=document.querySelector('link[rel=canonical]')?.href||location.href;
+  const url=document.querySelector('link[rel=canonical]')?.href||location.href.split(/[?#]/)[0];
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('cp').textContent='Kopyalandı'}catch(e){$('cp').textContent='Kopyalanamadı'}};
   if($('sh'))$('sh').onclick=()=>navigator.share({title:a.title,text:a.dek,url}).catch(()=>{});
   document.querySelectorAll('.engine[data-engine]').forEach(el=>{const f=ENGINES[el.dataset.engine];if(f)f(el);else el.remove()});
@@ -144,11 +140,11 @@ async function article(){
 (async()=>{
   // Eski "#yazi-adi" bağlantıları yeni adreslere yönlensin
   try{
-    const [s,ix]=await Promise.all([json('content/site.json'),json('content/index.json')]);
+    const [s,ix]=await content();
     site=s;A=ix.articles.filter(a=>a.status==='published').sort((a,b)=>b.date.localeCompare(a.date));
   }catch(e){$('app').innerHTML='<div class="band"><div class="wrap"><div class="warn">İçerik yüklenemedi. Lütfen sayfayı yenileyin.</div></div></div>';return}
   const old=isHome&&A.find(a=>a.slug===location.hash.slice(1));
   if(old){location.replace(link(old));return}
   chrome();
-  if(kind==='404')missing();else if(slug)await article();else home();
+  if(slug)await article();else if(kind==='404')missing();else home();
 })();

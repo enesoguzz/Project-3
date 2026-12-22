@@ -7,7 +7,17 @@ We created a program which solves system of linear equations. Two files are bein
 
 `docs/` klasörü, Doktrinoloji yayın platformunun sitesidir ve GitHub Pages ile yayımlanır (Settings → Pages → "Deploy from a branch" → `main` / `/docs`).
 
-- **Yönetim paneli:** sitenin `/admin/` adresi. Yazı ekleme ve düzenleme, görsel yükleme, yazarlar ve site ayarları buradan yapılır. Giriş için bu depoya "Contents: Read and write" izni olan bir GitHub erişim anahtarı gerekir. Panel her kayıtta depoya tek bir commit atar, site bir iki dakika içinde güncellenir.
-- **İçerik:** `docs/content/site.json` (ayarlar, yazarlar, kategoriler), `docs/content/index.json` (yazı listesi), `docs/content/yazilar/*.json` (yazılar), `docs/media/` (yüklenen görseller).
-- **Üretilen dosyalar:** `docs/index.html`, `docs/404.html`, `docs/yazi/*/index.html`, `docs/sitemap.xml`, `docs/feed.xml`, `docs/robots.txt`. Panel bunları kendisi yeniler. İçerik elle değiştirilirse `node scripts/build.mjs` çalıştırılmalıdır.
-- **Depo ya da dal değişirse:** `docs/admin/config.js` güncellenmelidir. Site adresi değişirse panelde Ayarlar → Site adresi güncellenmelidir.
+- **Okuma** herkese açıktır, üyelik gerekmez.
+- **Üyelik** (`/uye/`): ziyaretçi talep gönderir, yönetici onaylayınca hesap yazı yazabilir. Üyeler yalnızca kendi yazılarını yazar ve onaya gönderir.
+- **Yönetim paneli** (`/admin/`): üyelik talepleri, üyeler, yazı onayı ve düzenleme, yazarlar, site ayarları.
+- **Veritabanı:** hesaplar, yazılar ve görseller Supabase'dedir. Yetkiler satır düzeyi güvenlik kurallarıyla korunur (`supabase/migrations/`). `supabase/seed.sql` ilk içeriktir. Bağlantı bilgisi `docs/assets/db.config.js` dosyasındadır, buraya yalnızca herkese açık "publishable" anahtar yazılır.
+- **Eşitleme:** `.github/workflows/icerik.yml` yarım saatte bir yayındaki içeriği `docs/content/` içine kopyalar ve sayfaları (`docs/yazi/*`), site haritasını ve RSS'i yeniden üretir. Site güncel içeriği veritabanından okur, veritabanına ulaşamazsa bu kopyayı gösterir. `docs/content/` içeriği elle düzenlenmemelidir.
+- **Kod değişince:** `docs/assets/gen.js` içindeki `V` ve dosyalardaki `?v=` sayıları artırılıp `node scripts/build.mjs` çalıştırılmalıdır.
+
+### Kurulum
+
+1. Boş bir Supabase projesinde `supabase/migrations/` dosyasını, sonra `supabase/seed.sql` dosyasını çalıştırın.
+2. Authentication ayarlarında "Confirm email" seçeneğini kapatın (kendi SMTP sunucunuz yoksa Supabase üyelere e-posta gönderemez) ve en kısa şifreyi 10 yapın.
+3. Proje adresini ve publishable anahtarı `docs/assets/db.config.js` dosyasına yazın.
+4. Siteden üyelik oluşturun, sonra ilk yöneticiyi SQL ile atayın:
+   `update public.profiles set role='admin', status='approved' where email='…'; select private.ensure_author(id) from public.profiles where email='…';`
