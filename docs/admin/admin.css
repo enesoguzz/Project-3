@@ -76,3 +76,4 @@ dialog h2{font-size:24px;margin-bottom:18px}
 #toast div.err{border-color:#ff6b4a}
 .busy{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:90;display:grid;place-items:center;font-weight:700;font-size:18px;color:#0b0d12}
 .wc{font-size:13px;font-weight:600;color:var(--mute);text-align:right;padding:8px 2px 0}.wc.over{color:#b3261e}
+.prev .acov{margin:0 0 22px}.prev .acov .cov{max-height:none}

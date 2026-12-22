@@ -1,10 +1,10 @@
 // Doktrinoloji yönetim paneli. Sunucu yoktur: içerik, GitHub API'si üzerinden doğrudan depoya kaydedilir
 // ve GitHub Pages siteyi bir iki dakika içinde yeniden yayımlar.
-import {render,esc,engineLabel,readMinutes,trDate,ENGINE_NAMES,WORD_LIMIT,wordCount,hasHeading,hasInlineImage} from '../assets/md.js';
-import {genAll} from '../assets/gen.js';
-import {COVERS} from '../assets/covers.js';
-import {ENGINES} from '../assets/engines.js';
-import {CFG} from './config.js';
+import {render,esc,engineLabel,readMinutes,trDate,ENGINE_NAMES,WORD_LIMIT,wordCount,hasHeading,hasInlineImage} from '../assets/md.js?v=7';
+import {genAll} from '../assets/gen.js?v=7';
+import {COVERS} from '../assets/covers.js?v=7';
+import {ENGINES} from '../assets/engines.js?v=7';
+import {CFG} from './config.js?v=7';
 
 const $=id=>document.getElementById(id);
 const root=$('root');
@@ -211,8 +211,8 @@ async function viewEdit(slug){
   let pt;const preview=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(!$('pv')||$('body-in')!==ta)return;read();
     const eng=engineLabel(a.body),wc=wordCount(a.body);
     $('e-wc').textContent=`${wc} / ${WORD_LIMIT} kelime`+(wc>WORD_LIMIT?` · ${wc-WORD_LIMIT} kelime fazla`:'');$('e-wc').classList.toggle('over',wc>WORD_LIMIT);
-    $('pv').innerHTML=`<header class="ahead"><p class="kick2"><a>${esc(a.cat)}</a><span>${trDate(a.date)}</span><span>${readMinutes(a.body)} dk okuma</span></p><h1>${esc(a.title||'Başlıksız yazı')}</h1><p class="dek">${esc(a.dek)}</p><div class="by">${av(a.author)}<div><b>${esc(au(a.author).name)}</b><small>${esc(au(a.author).role)}</small></div></div></header>
-    <div class="acov"><div class="cov">${coverArt(a.cover)}</div></div><div class="body">${render(a.body,{img:src})}</div>`;
+    $('pv').innerHTML=`<div class="acov"><div class="cov">${coverArt(a.cover)}</div></div><header class="ahead"><p class="kick2"><a>${esc(a.cat)}</a><span>${trDate(a.date)}</span><span>${readMinutes(a.body)} dk okuma</span></p><h1>${esc(a.title||'Başlıksız yazı')}</h1><p class="dek">${esc(a.dek)}</p><div class="by">${av(a.author)}<div><b>${esc(au(a.author).name)}</b><small>${esc(au(a.author).role)}</small></div></div></header>
+    <div class="body">${render(a.body,{img:src})}</div>`;
     $('pv').querySelectorAll('.engine[data-engine]').forEach(el=>{const f=ENGINES[el.dataset.engine];if(f)f(el);else el.textContent='Bilinmeyen motor: '+el.dataset.engine});
   },250)};
   const showCov=()=>{$('e-cov').innerHTML=coverArt(a.cover);$('e-rm').hidden=!a.cover};

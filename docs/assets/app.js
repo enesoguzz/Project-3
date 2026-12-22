@@ -1,6 +1,6 @@
-import {render,esc,trDate} from './md.js';
-import {COVERS} from './covers.js';
-import {ENGINES} from './engines.js';
+import {render,esc,trDate} from './md.js?v=7';
+import {COVERS} from './covers.js?v=7';
+import {ENGINES} from './engines.js?v=7';
 
 const $=id=>document.getElementById(id);
 const meta=n=>document.querySelector(`meta[name="${n}"]`)?.content||'';
@@ -126,11 +126,11 @@ async function article(){
   const u=au(a.author),rel=A.filter(x=>x!==m&&(x.cat===a.cat||x.author===a.author)).concat(A.filter(x=>x!==m)).filter((x,i,s)=>s.indexOf(x)===i).slice(0,3);
   document.title=`${a.title} · ${site.title}`;
   $('app').innerHTML=`<article class="band art">
+  <div class="acov">${cover(a,false)}</div>
   <header class="ahead">
   <p class="kick2"><a href="./?kategori=${encodeURIComponent(a.cat)}#son">${esc(a.cat)}</a><span>${trDate(a.date)}</span><span>${a.minutes} dk okuma</span></p>
   <h1>${esc(a.title)}</h1><p class="dek">${esc(a.dek)}</p>
   <div class="by">${av(a.author)}<div><b>${esc(u.name)}</b>${u.role?`<small>${esc(u.role)}</small>`:''}</div></div></header>
-  <div class="acov">${cover(a,false)}</div>
   <div class="body" id="body">${render(a.body)}</div>
   <div class="abox">${av(a.author)}<div><small style="color:var(--mute);font-size:13px">Yazar</small><b>${esc(u.name)}</b><p>${esc(u.bio)}</p></div></div>
   <div class="share"><a class="btn ghost" href="./#son">← Tüm yazılar</a><button class="btn ghost" id="cp">Bağlantıyı kopyala</button>${navigator.share?'<button class="btn ghost" id="sh">Paylaş</button>':''}</div>
